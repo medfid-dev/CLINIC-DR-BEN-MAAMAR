@@ -3,7 +3,7 @@
   "version": "2.0.0",
   "description": "عيادتي الذكية — إدارة الانتظار والمعاينة مع مزامنة فورية وتذاكر QR للمرضى",
   "main": "server.js",
-  "scripts": { "start": "node server.js", "test": "node test/test.js" },
+  "scripts": { "start": "node server.js", "restore-snapshot": "node tools/restore-snapshot.js", "test": "node test/test.js && node test/test-backup-safety.js && node test/test-quote-a5.js" },
   "engines": { "node": ">=18" },
   "license": "UNLICENSED",
   "private": true

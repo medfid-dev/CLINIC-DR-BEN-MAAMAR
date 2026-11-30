@@ -52,10 +52,19 @@ const rxKey = l => (l.name + '|' + (l.form || '')).toLowerCase();
 const rxPoso = l => [l.dose, l.freq, l.dur].filter(Boolean).join(' · ');
 const rxCleanLine = z => z && typeof z === 'object' && typeof z.name === 'string' && z.name.trim() ? { name: z.name.slice(0, 120), form: String(z.form || '').slice(0, 160), dose: String(z.dose || '').slice(0, 80), freq: String(z.freq || '').slice(0, 80), dur: String(z.dur || '').slice(0, 80), note: String(z.note || '').slice(0, 200) } : null;
 
+/* الأسماء التجارية المكتوبة في الأمثلة المدمجة تصبح بطاقات مستقلة (الاسم التجاري أولاً ثم العلمي) لتظهر عند البحث بها كما تُكتب في الوصفة */
+function rxBrandCards(A) {
+  if (RX.bc && RX.bcA === A) return RX.bc;
+  const out = A.slice(), seen = new Set(A.map(r => rxN(r[0])));
+  for (const r of A) for (const bn of String(r[2] || '').split(/[,;|]/).map(x => x.trim()).filter(Boolean)) {
+    const k = rxN(bn); if (!k || seen.has(k)) continue; seen.add(k); out.push([bn, r[1] || '', r[0], r[3] || '', r[4] || '']);
+  }
+  RX.bcA = A; return (RX.bc = out);
+}
 function rxIndex() {
   if (RX.idx && RX.idxN === RX.extra.length) return RX.idx;
   RX.idxN = RX.extra.length;
-  return (RX.idx = (RX.extra.length ? rxMerge(DRUGS, RX.extra) : DRUGS).map(r => ({ r, n: rxN(r[0]), a: rxN(r[1]), b: rxN(r[2]), all: rxN(r.join(' ')) })));   // نفس الدواء (مدمج + مستورد) يظهر بطاقة واحدة تجمع أشكاله وأسماءه التجارية
+  return (RX.idx = rxMerge(rxBrandCards(DRUGS), RX.extra).map(r => ({ r, n: rxN(r[0]), a: rxN(r[1]), b: rxN(r[2]), all: rxN(r.join(' ')) })));   // نفس الدواء (مدمج + مستورد) يظهر بطاقة واحدة تجمع أشكاله وأسماءه التجارية
 }
 function rxSearch(q) {
   const nq = rxN(q); if (nq.length < 2) return [];
@@ -151,7 +160,7 @@ function rxHTML() {   // في واجهة المعاينة: زر واحد ومل�
 }
 function rxModalHTML() {
   const L2 = RX_LISTS[rxTpl().lang] || RX_LISTS.ar, dl = (id, a) => `<datalist id="${id}">${a.map(x => `<option value="${esc(x)}">`).join('')}</datalist>`;
-  return `<div class="modal-card settings-modal rx-modal" id="rxBox"><button type="button" class="btn-action btn-red modal-x rx-xbtn" data-act="closeModal" aria-label="close">✕</button>
+  return `<div class="modal-card settings-modal rx-modal" id="rxBox"><button type="button" class="btn-action btn-ghost modal-x rx-xbtn" data-act="closeModal" aria-label="close">✕</button>
     <div class="rx-tabs"><button type="button" class="rx-tab on" data-act="rxTab" data-tab="rx">${esc(t('rx_title'))}</button><button type="button" class="rx-tab" data-act="rxTab" data-tab="doc">${esc(t('doc_open'))}</button></div><div id="rxPaneRx" class="rx-pane"><div class="rx-cols"><section class="rx-col rx-rxcol"><div class="rx-langbar"><label for="rxLang">🌐 ${esc(t('rxt_lang'))}</label><select id="rxLang">${Object.keys(RXP_NAMES).map(k => `<option value="${k}"${k === rxTpl().lang ? ' selected' : ''}>${RXP_NAMES[k]}</option>`).join('')}</select><button type="button" class="btn-action" data-act="rxTplReset">${esc(t('rxt_reset'))}</button><input type="file" id="rxLogoFile" accept="image/*" hidden></div>
       <div class="rx-paper" id="rxPaper" dir="${rxTpl().L.dir}"><div id="rxPaperTop">${rxPaperTopHTML()}</div>
       <div id="rxList"></div><button type="button" class="rx-newline" data-act="rxLineNew">${esc(t('rxl_new'))}</button><div class="rx-psign" id="rxSign">${esc(rxTpl().L.sign)}</div></div></section>
@@ -314,7 +323,7 @@ function rxPrintDoc(lines, pat, ts, head) {
 function rxOpenView(rec, pat) {
   let m = $('#rxViewModal'); if (m) m.remove();
   m = document.createElement('div'); m.id = 'rxViewModal'; m.className = 'modal-overlay';
-  m.innerHTML = `<div class="modal-card settings-modal rxv-card"><div class="modal-head"><h4>${esc(t('rx_title'))}</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+  m.innerHTML = `<div class="modal-card settings-modal rxv-card"><div class="modal-head"><h4>${esc(t('rx_title'))}</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <div class="rxv-paper">${rxDocHTML(rec.rx, pat, rec.finishedAt, rec.rxHead)}</div>
     <div class="rx-actions"><button type="button" class="btn-action" data-act="rxPrintRec" data-id="${esc(rec.id)}">${esc(t('rx_print'))}</button><button type="button" class="btn-action btn-green" data-act="closeModal" style="margin-inline-start:auto">${esc(t('rx_close'))}</button></div></div>`;
   document.body.appendChild(m); m.classList.add('active');
@@ -426,7 +435,7 @@ async function rxReadXlsx(buf) {
 async function rxReadList(file) {   // يُرجع قائمة الأدوية من أي صيغة مدعومة
   const buf = await file.arrayBuffer(), u8 = new Uint8Array(buf);
   if (u8[0] === 0xD0 && u8[1] === 0xCF) throw new Error('xls');      // Excel القديم .xls
-  if (u8[0] === 0x50 && u8[1] === 0x4B) { const sheets = await rxReadXlsx(buf), nm = sheets.names || []; return rxMapObjs(sheets.filter((_, i) => !/retrait|non.?renouv|withdrawn/i.test(nm[i] || '')).flatMap(rxRowsToObjs)); }   // نستثني ورقات «المسحوبة» و«غير المجدَّدة» }   // xlsx
+  if (u8[0] === 0x50 && u8[1] === 0x4B) { const sheets = await rxReadXlsx(buf), nm = sheets.names || []; return rxMapObjs(sheets.filter((_, i) => !/retrait|withdrawn/i.test(nm[i] || '')).flatMap(rxRowsToObjs)); }   // نستثني ورقة «المسحوبة» فقط؛ «غير المجدَّدة» تبقى لأن أسماءها ما زالت تُكتب في الوصفات }   // xlsx
   let text;
   if (u8[0] === 0xFF && u8[1] === 0xFE) text = new TextDecoder('utf-16le').decode(buf);
   else if (u8[0] === 0xFE && u8[1] === 0xFF) text = new TextDecoder('utf-16be').decode(buf);

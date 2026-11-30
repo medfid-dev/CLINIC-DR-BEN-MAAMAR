@@ -23,10 +23,20 @@ const waOf = c => WAM.make(c && c.wa);
 
 /* ---------- قاعدة البيانات (ملف JSON بكتابة ذرّية) ---------- */
 const DB_FILE = path.join(DATA_DIR, 'db.json');
+const RESTORE_LIMIT = Math.max(50, +process.env.MAX_RESTORE_MB || 150) * 1e6;   // أكبر ملف نسخة تقبله الاستعادة (بايت). يُكتب في النسخة ليحذّر التطبيق عند الاقتراب منه
 let db = { clinics: {}, sessions: {} };
 (function load() {
   for (const f of [DB_FILE, DB_FILE + '.bak']) {
-    try { db = JSON.parse(fs.readFileSync(f, 'utf8')); db.clinics = db.clinics || {}; db.sessions = db.sessions || {}; return; } catch (e) { if (e.code !== 'ENOENT') console.error('تعذّر قراءة', f, e.message); }
+    try {
+      const d = JSON.parse(fs.readFileSync(f, 'utf8'));
+      if (!d || typeof d !== 'object' || Array.isArray(d)) throw new Error('بنية غير صالحة');
+      db = d; db.clinics = db.clinics || {}; db.sessions = db.sessions || {}; return;
+    } catch (e) {
+      if (e.code === 'ENOENT') continue;
+      console.error('⚠️ تعذّر قراءة', f, e.message);
+      /* ملف موجود لكنه تالف: لا يُترك ليُكتب فوقه (ولا يُنسخ إلى .bak) بل يُحفظ جانباً للإصلاح اليدوي */
+      try { const to = f + '.corrupt-' + Date.now(); fs.renameSync(f, to); console.error('⚠️ حُفظ الملف التالف في', to); } catch (e2) { console.error('تعذّر حفظ الملف التالف:', e2.message); }
+    }
   }
 })();
 let saveTimer = null;
@@ -743,6 +753,11 @@ function enterRoom(c, p) { p.status = 'in'; p.startedAt = now(); RT(c).skip.dele
 function findPatient(c, id) { const p = c.patients.find(x => x.id === id); if (!p) throw httpErr(404, 'not_found'); return p; }
 const IMG_ID = /^[a-f0-9]{16}$/, REC_ID = /^[a-f0-9]{12}$/, TOKEN = /^[A-Za-z0-9_-]{20,40}$/;
 const imgPath = (c, id) => path.join(DATA_DIR, 'img', c.id, id + '.jpg');
+/* نسخ الأمان قبل الاستعادة وصور اللقطات اليومية: تُحذف مع حذف بيانات العيادة (أما ملفات db-*.json فتنتهي بدورانها خلال 14 يوماً) */
+function rmPreRestore(c) {
+  try { const b = path.join(DATA_DIR, 'backups', 'pre-restore'); for (const n of fs.readdirSync(b)) if (n.startsWith(c.id + '-')) fs.rmSync(path.join(b, n), { recursive: true, force: true }); } catch (e) {}
+  try { const b = path.join(DATA_DIR, 'backups'); for (const n of fs.readdirSync(b)) if (/^img-\d{4}-\d{2}-\d{2}$/.test(n)) fs.rmSync(path.join(b, n, c.id), { recursive: true, force: true }); } catch (e) {}
+}
 const isJpeg = b => b.length > 4 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF;
 function rmImages(c, rec) { for (const i of rec.images || []) fs.unlink(imgPath(c, i.id), () => {}); }
 
@@ -780,7 +795,7 @@ function killSessions(c) {
 }
 function dropClinic(c) {
   for (const pt of c.patients.concat(c.archive)) if (pt.ticket) idx.ticket.delete(pt.ticket);
-  killSessions(c); fs.rm(path.join(DATA_DIR, 'img', c.id), { recursive: true, force: true }, () => {});
+  killSessions(c); fs.rm(path.join(DATA_DIR, 'img', c.id), { recursive: true, force: true }, () => {}); rmPreRestore(c);
   idx.user.delete(c.doctor.username); idx.code.delete(c.code); delete db.clinics[c.id]; delete rt[c.id]; save();
 }
 
@@ -1386,7 +1401,11 @@ async function api(req, res, url) {
     const gm = new Map();
     for (const r of all) { const k = patKey(r); let l = gm.get(k); if (!l) gm.set(k, l = []); l.push(r); }
     const groups = [...gm.values()].map(g => g.filter(z => z.finishedAt).sort((x, y) => x.finishedAt - y.finishedAt)).filter(g => g.length);
-    const gItems = groups.slice(off, off + lim).map(g => { const head = g[g.length - 1]; return { ...archiveView(head, X), patDebt: owe.get(patKey(head)) || 0, ...(g.length > 1 ? { grp: g.map(z => archiveView(z, X)) } : {}) }; });
+    /* مخطط أسنان صغير لكل مريض في البطاقة: من كل زياراته (لا المطابقة للفلاتر فقط) كي لا ينقص بتصفية التاريخ */
+    const pageG = groups.slice(off, off + lim), tmK = new Set(pageG.map(g => patKey(g[0]))), tmM = new Map();
+    if (specOf(a.clinic) === 'dental') for (const o of a.clinic.archive) { const k = patKey(o); if (!tmK.has(k) || !o.finishedAt) continue; let l = tmM.get(k); if (!l) tmM.set(k, l = []); l.push({ finishedAt: o.finishedAt, lines: (o.lines || []).map(z => ({ tooth: z.tooth, teeth: z.teeth, treatment: z.treatment, no: z.no, sessions: z.sessions })), treatments: treatmentsOf(o), teeth: o.teeth || [] }); }
+    for (const l of tmM.values()) l.sort((x, y) => x.finishedAt - y.finishedAt);
+    const gItems = pageG.map(g => { const head = g[g.length - 1]; return { ...archiveView(head, X), patDebt: owe.get(patKey(head)) || 0, ...(tmM.has(patKey(head)) ? { tm: tmM.get(patKey(head)) } : {}), ...(g.length > 1 ? { grp: g.map(z => archiveView(z, X)) } : {}) }; });
     return send(res, 200, { total: groups.length, regNames, walCut, ...(money === 'creditors' ? { walSum } : {}), sum: dueSum, paidSum: collected, debt: remSum, items: gItems });
   }
   /* أرشيف الوصفات (طبيب فقط): كل سجل منتهٍ له وصفة، الأحدث أولاً */
@@ -1502,7 +1521,7 @@ async function api(req, res, url) {
     if (!(await checkPw(b.password || '', c.doctor))) throw httpErr(401, 'bad_credentials');
     for (const pt of c.patients.concat(c.archive)) idx.ticket.delete(pt.ticket);
     const toks = c.patients.map(z => z.ticket);
-    c.patients = []; c.archive = []; c.wallets = {}; c.profiles = {}; fs.rm(path.join(DATA_DIR, 'img', c.id), { recursive: true, force: true }, () => {});
+    c.patients = []; c.archive = []; c.wallets = {}; c.profiles = {}; fs.rm(path.join(DATA_DIR, 'img', c.id), { recursive: true, force: true }, () => {}); rmPreRestore(c);
     if (b.account) {
       for (const [k, s] of Object.entries(db.sessions)) if (s.clinicId === c.id) { delete db.sessions[k]; closeStreamsOf(k); }
       idx.user.delete(c.doctor.username); idx.code.delete(c.code); delete db.clinics[c.id]; delete rt[c.id]; save();
@@ -1512,23 +1531,31 @@ async function api(req, res, url) {
 
   /* نسخ احتياطي واستعادة (طبيب فقط) */
   if (m === 'GET' && p === '/api/backup') {
-    const a = authOf(req, ['doctor']), c = a.clinic, images = {}; needUnlock(req, c);
-    for (const r of c.patients.concat(c.archive)) for (const i of r.images || []) { try { images[i.id] = fs.readFileSync(imgPath(c, i.id)).toString('base64'); } catch (e) {} }
-    const body = JSON.stringify({ app: 'calm-clinic', version: 4, exportedAt: now(), clinicName: c.name, doctorName: c.doctor.name, tasks: (c.tasks || []).map(k => ({ text: k.text, toName: k.to ? ((c.nurses.find(z => z.id === k.to) || {}).name || '') : '', createdAt: k.createdAt, done: !!k.done, doneAt: k.doneAt || null, doneBy: k.doneBy || '' })), schedule: c.schedule || null, apptMode: c.apptMode || null, specialty: specOf(c), profiles: c.profiles || {}, medLists: medListsOf(c), reasons: reasonsOf(c), payTz: payTzOf(c), nurses: c.nurses.map(n => ({ name: n.name, phone: n.phone, salt: n.salt, hash: n.hash, createdAt: n.createdAt, payDay: n.payDay || null, salary: n.salary == null ? null : n.salary, paidFor: n.paidFor || '' })), protect: !!c.protect, counter: c.counter || null, patients: c.patients, archive: c.archive, wallets: c.wallets || {}, rxBasket: c.rxBasket || [], rxDrugs: c.rxDrugs || [], prices: c.prices || null, rxTpl: c.rxTpl || null, rxDocs: c.rxDocs || null, appts: c.appts || [], lab: c.lab || null, booking: c.booking || null, bookings: c.bookings || [], images });
+    const a = authOf(req, ['doctor']), c = a.clinic; needUnlock(req, c);
+    const head = JSON.stringify({ app: 'calm-clinic', version: 4, exportedAt: now(), clinicName: c.name, doctorName: c.doctor.name, tasks: (c.tasks || []).map(k => ({ text: k.text, toName: k.to ? ((c.nurses.find(z => z.id === k.to) || {}).name || '') : '', createdAt: k.createdAt, done: !!k.done, doneAt: k.doneAt || null, doneBy: k.doneBy || '' })), schedule: c.schedule || null, apptMode: c.apptMode || null, specialty: specOf(c), profiles: c.profiles || {}, medLists: medListsOf(c), reasons: reasonsOf(c), payTz: payTzOf(c), nurses: c.nurses.map(n => ({ name: n.name, phone: n.phone, salt: n.salt, hash: n.hash, createdAt: n.createdAt, payDay: n.payDay || null, salary: n.salary == null ? null : n.salary, paidFor: n.paidFor || '' })), protect: !!c.protect, counter: c.counter || null, patients: c.patients, archive: c.archive, wallets: c.wallets || {}, rxBasket: c.rxBasket || [], rxDrugs: c.rxDrugs || [], prices: c.prices || null, rxTpl: c.rxTpl || null, rxDocs: c.rxDocs || null, appts: c.appts || [], lab: c.lab || null, booking: c.booking || null, bookings: c.bookings || [] });
+    /* تدفّق الصور واحدة واحدة بدل بناء سلسلة JSON ضخمة في الذاكرة؛ ما تعذّرت قراءته يُحصى ويُبلَّغ عنه في النسخة (missingImages) لا يُتجاهل بصمت */
     res.writeHead(200, { 'Content-Type': 'application/json', 'Content-Disposition': `attachment; filename="clinic_backup_${new Date().toISOString().slice(0, 10)}.json"`, 'Cache-Control': 'no-store' });
-    return res.end(body);
+    const gone = () => res.destroyed || res.writableEnded, seen = new Set(); let first = true, missing = 0;
+    res.write(head.slice(0, -1) + ',"images":{');
+    for (const r of c.patients.concat(c.archive)) for (const i of r.images || []) {
+      if (gone()) return; if (seen.has(i.id)) continue; seen.add(i.id);
+      let b64; try { b64 = (await fs.promises.readFile(imgPath(c, i.id))).toString('base64'); } catch (e) { missing++; console.error('نسخة احتياطية: تعذّرت قراءة صورة', c.id, i.id, e.code || e.message); continue; }
+      const ok = res.write((first ? '' : ',') + JSON.stringify(i.id) + ':"' + b64 + '"'); first = false;
+      if (!ok && !gone()) await new Promise(r2 => { res.once('drain', r2); res.once('close', r2); });
+    }
+    return res.end('},"restoreLimit":' + RESTORE_LIMIT + ',"missingImages":' + missing + '}');
   }
   if (m === 'POST' && p === '/api/restore') {
-    const a = authOf(req, ['doctor']), c = a.clinic; needUnlock(req, c); const b = await readJSON(req, 150e6);
+    const a = authOf(req, ['doctor']), c = a.clinic; needUnlock(req, c); const b = await readJSON(req, RESTORE_LIMIT);
     if (b.app !== 'calm-clinic' || !Array.isArray(b.patients) || !Array.isArray(b.archive)) throw httpErr(400, 'invalid_input');
-    const used = new Set(), imgs = b.images && typeof b.images === 'object' ? b.images : {};
+    const used = new Set(), imgs = b.images && typeof b.images === 'object' ? b.images : {}, miss = { img: 0 };
     const clean = (r, done) => {
       const v = validatePatient(r); if (!v) return null;
       let ticket = typeof r.ticket === 'string' && TOKEN.test(r.ticket) ? r.ticket : b64u(18);
       if ((idx.ticket.has(ticket) && idx.ticket.get(ticket) !== c.id) || used.has(ticket)) ticket = b64u(18);
       used.add(ticket);
       const out = { id: REC_ID.test(r.id) ? r.id : rid(6), ticket, ticketNo: Math.max(1, parseInt(r.ticketNo) || 1), ...v, status: done ? 'done' : (r.status === 'in' ? 'in' : 'waiting'), createdAt: +r.createdAt || now(), startedAt: +r.startedAt || null, images: [] };
-      for (const i of Array.isArray(r.images) ? r.images : []) { if (i && IMG_ID.test(i.id) && typeof imgs[i.id] === 'string') { const buf = Buffer.from(imgs[i.id], 'base64'); if (isJpeg(buf)) { out.images.push({ id: i.id }); out._w = (out._w || []).concat([[i.id, buf]]); } } }
+      for (const i of Array.isArray(r.images) ? r.images : []) { if (i && IMG_ID.test(i.id) && typeof imgs[i.id] === 'string') { const buf = Buffer.from(imgs[i.id], 'base64'); if (isJpeg(buf)) { out.images.push({ id: i.id }); out._w = (out._w || []).concat([[i.id, buf]]); } else miss.img++; } else miss.img++; }
       if (done) { out.price = num(r.price); out.paid = r.paid == null ? null : num(r.paid); out.followUp = !!r.followUp; out.payments = (Array.isArray(r.payments) ? r.payments : []).slice(0, 50).map(z => ({ t: +z.t || now(), amt: num(z && z.amt) || 0, ...(z && z.vid === null ? { vid: null } : (z && REC_ID.test(String(z.vid)) ? { vid: z.vid } : {})), ...(z && z.m === 'w' ? { m: 'w' } : {}), ...(z && PLAN_ID.test(String(z.pl)) ? { pl: z.pl } : {}) })); out.lines = cleanLinesIn(r.lines); if (!out.lines.length) delete out.lines; }
       if (['nurse', 'doctor', 'online'].includes(r.createdBy)) { out.createdBy = r.createdBy; out.createdByName = r.createdBy === 'nurse' ? str(r.createdByName, 60) : ''; }
       if (done) Object.assign(out, cleanMed(r));
@@ -1541,8 +1568,14 @@ async function api(req, res, url) {
     };
     const P = b.patients.slice(0, 500).map(r => clean(r, false)).filter(Boolean), A = b.archive.slice(0, 50000).map(r => clean(r, true)).filter(Boolean);
     if (P.filter(z => z.status === 'in').length > 1) P.forEach((z, i) => { if (z.status === 'in' && i) z.status = 'waiting'; });
-    for (const pt of c.patients.concat(c.archive)) idx.ticket.delete(pt.ticket);
-    fs.rmSync(path.join(DATA_DIR, 'img', c.id), { recursive: true, force: true }); fs.mkdirSync(path.join(DATA_DIR, 'img', c.id), { recursive: true });
+    const skipped = { patients: b.patients.length - P.length, archive: b.archive.length - A.length, images: miss.img };
+    /* نسخة أمان قبل أي تغيير: حالة العيادة كاملة + مجلد الصور ينتقلان إلى backups/pre-restore (آخر نسختين)، ويُسترجع كل شيء تلقائياً إن فشلت الاستعادة */
+    const prev = JSON.parse(JSON.stringify(c)), imgDir = path.join(DATA_DIR, 'img', c.id), keep = path.join(DATA_DIR, 'backups', 'pre-restore', c.id + '-' + Date.now());
+    fs.mkdirSync(keep, { recursive: true }); fs.writeFileSync(path.join(keep, 'clinic.json'), JSON.stringify(prev));
+    if (fs.existsSync(imgDir)) fs.renameSync(imgDir, path.join(keep, 'img'));
+    fs.mkdirSync(imgDir, { recursive: true });
+    try {
+    for (const pt of prev.patients.concat(prev.archive)) idx.ticket.delete(pt.ticket);
     for (const r of P.concat(A)) { for (const [id, buf] of r._w || []) fs.writeFileSync(imgPath(c, id), buf); delete r._w; idx.ticket.set(r.ticket, c.id); }
     if (Array.isArray(b.rxBasket)) c.rxBasket = cleanBasket(b.rxBasket); if (Array.isArray(b.rxDrugs)) c.rxDrugs = cleanDrugs(b.rxDrugs);
     /* قائمة الأسعار وقالب/تخطيط الوصفة (تُستعاد إن وُجدت في النسخة) */
@@ -1565,15 +1598,25 @@ async function api(req, res, url) {
       if (typeof k !== 'string' || k.length > 120 || !w || typeof w !== 'object') continue;
       W[k] = { bal: Math.max(0, num(w.bal) || 0), log: (Array.isArray(w.log) ? w.log : []).slice(-1000).filter(e => e && WK.has(e.k)).map(e => ({ t: +e.t || now(), amt: Math.max(0, num(e.amt) || 0), k: e.k, ...(REC_ID.test(String(e.vid)) ? { vid: e.vid } : {}) })) };
     }
-    c.wallets = W;
+    if (b.wallets !== undefined) c.wallets = W;   // مفتاح غائب (نسخة قديمة) = أبقِ الحالي؛ كائن فارغ = امسح
     if (b.booking && typeof b.booking === 'object') { try { c.booking = normBooking(b.booking); } catch (e) {} }
-    c.bookings = (Array.isArray(b.bookings) ? b.bookings : []).slice(0, 1000).filter(x => x && cleanDate(x.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(x.time)) && str(x.name, 80)).map(x => ({ id: /^[a-f0-9]{10}$/.test(String(x.id)) ? x.id : rid(5), name: str(x.name, 80), phone: str(x.phone, 25), date: x.date, time: x.time, note: str(x.note, 200), ...(+x.birthYear >= 1900 ? { birthYear: +x.birthYear, gender: x.gender === 'أنثى' ? 'أنثى' : 'ذكر', reason: str(x.reason, 60) } : {}), status: ['pending', 'ok', 'no'].includes(x.status) ? x.status : 'pending', createdAt: +x.createdAt || now() }));
-    c.appts = (Array.isArray(b.appts) ? b.appts : []).slice(0, 2000).filter(x => x && PLAN_ID.test(String(x.id)) && PLAN_ID.test(String(x.plan)) && typeof x.k === 'string' && x.k.length <= 120 && cleanDate(x.date)).map(x => ({ id: x.id, plan: x.plan, k: x.k, name: str(x.name, 80), birthYear: parseInt(x.birthYear) || 0, phone: str(x.phone, 25), tooth: str(x.tooth, 20), treatment: str(x.treatment, 40), date: x.date, ...(x.solo ? { solo: 1 } : {}) }));
+    if (b.bookings !== undefined) c.bookings = (Array.isArray(b.bookings) ? b.bookings : []).slice(0, 1000).filter(x => x && cleanDate(x.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(x.time)) && str(x.name, 80)).map(x => ({ id: /^[a-f0-9]{10}$/.test(String(x.id)) ? x.id : rid(5), name: str(x.name, 80), phone: str(x.phone, 25), date: x.date, time: x.time, note: str(x.note, 200), ...(+x.birthYear >= 1900 ? { birthYear: +x.birthYear, gender: x.gender === 'أنثى' ? 'أنثى' : 'ذكر', reason: str(x.reason, 60) } : {}), status: ['pending', 'ok', 'no'].includes(x.status) ? x.status : 'pending', createdAt: +x.createdAt || now() }));
+    if (b.appts !== undefined) c.appts = (Array.isArray(b.appts) ? b.appts : []).slice(0, 2000).filter(x => x && PLAN_ID.test(String(x.id)) && PLAN_ID.test(String(x.plan)) && typeof x.k === 'string' && x.k.length <= 120 && cleanDate(x.date)).map(x => ({ id: x.id, plan: x.plan, k: x.k, name: str(x.name, 80), birthYear: parseInt(x.birthYear) || 0, phone: str(x.phone, 25), tooth: str(x.tooth, 20), treatment: str(x.treatment, 40), date: x.date, ...(x.solo ? { solo: 1 } : {}) }));
     /* المختبر: الإعدادات ثم الحالات (تُنظَّف بنفس قواعد الإنشاء) */
     if (b.lab && typeof b.lab === 'object') { c.lab = { labs: [], stages: {}, def: LAB_DEF.slice(), cases: [] }; labSaveCfg(c, b.lab);
       c.lab.cases = (Array.isArray(b.lab.cases) ? b.lab.cases : []).slice(0, 5000).filter(x => x && PLAN_ID.test(String(x.id)) && typeof x.treatment === 'string').map(x => { const L = c.lab, lb = L.labs.find(z => z.id === x.labId), tr = str(x.treatment, 40); return { id: x.id, patientId: str(x.patientId, 40), name: str(x.name, 80), birthYear: parseInt(x.birthYear) || 0, gender: str(x.gender, 4), phone: str(x.phone, 25), treatment: tr, teeth: cleanTeeth(x.teeth).sort(), labId: lb ? lb.id : '', labName: lb ? lb.name : str(x.labName, 80), doctor: str(x.doctor, 80), createdAt: +x.createdAt || now(), due: /^\d{4}-\d{2}-\d{2}$/.test(String(x.due)) ? x.due : '', note: str(x.note, 500), doneAt: +x.doneAt || null, stages: (Array.isArray(x.stages) ? x.stages : []).slice(0, 14).map(z => ({ n: str(z && z.n, 40), at: +(z && z.at) || null })).filter(z => z.n) }; }); }
-    else delete c.lab;
-    c.patients = P; c.archive = A; RT(c).skip.clear(); broadcast(c); return send(res, 200, { patients: P.length, archive: A.length });
+    else if (b.lab === null) delete c.lab;   // null صريح = لا مختبر في النسخة؛ غياب المفتاح = أبقِ الحالي
+    if (process.env.CC_TEST_RESTORE_FAIL === '1') throw new Error('فشل اختباري (بعد تطبيق الحقول)');   // خطّاف اختبار فقط
+    c.patients = P; c.archive = A;
+    } catch (e) {
+      for (const pt of P.concat(A)) idx.ticket.delete(pt.ticket);
+      for (const k of Object.keys(c)) delete c[k]; Object.assign(c, prev);
+      try { fs.rmSync(imgDir, { recursive: true, force: true }); if (fs.existsSync(path.join(keep, 'img'))) fs.renameSync(path.join(keep, 'img'), imgDir); else fs.mkdirSync(imgDir, { recursive: true }); } catch (e2) { console.error('تعذّر استرجاع الصور:', e2.message); }
+      for (const pt of c.patients.concat(c.archive)) idx.ticket.set(pt.ticket, c.id);
+      console.error('فشلت الاستعادة وأُرجعت العيادة كما كانت:', e.message); throw httpErr(500, 'restore_failed');
+    }
+    try { const pb = path.join(DATA_DIR, 'backups', 'pre-restore'); fs.readdirSync(pb).filter(n => n.startsWith(c.id + '-')).sort().reverse().slice(2).forEach(n => fs.rmSync(path.join(pb, n), { recursive: true, force: true })); } catch (e) {}
+    RT(c).skip.clear(); broadcast(c); return send(res, 200, { patients: P.length, archive: A.length, skipped });
   }
   throw httpErr(404, 'not_found');
 }
@@ -1600,13 +1643,36 @@ const server = http.createServer(async (req, res) => {
   }
 });
 server.headersTimeout = 20000; server.requestTimeout = 0; server.keepAliveTimeout = 65000;
-/* لقطة يومية لقاعدة البيانات (دون الصور) في DATA_DIR/backups — آخر 14 يوماً. تفيد حين يكون DATA_DIR على قرص دائم. */
+/* لقطة يومية في DATA_DIR/backups — آخر 14 يوماً:
+   • db-YYYY-MM-DD.json: قاعدة البيانات بلا جلسات الدخول، وتُحدَّث كل 6 ساعات (آخر حالة في اليوم) إلا إن نقص عدد السجلات أكثر من 20% فتُترك كما هي (حمايةً من لقطة تالفة/فارغة).
+   • img-YYYY-MM-DD/: روابط صلبة (hardlinks) للصور فلا تتضاعف المساحة؛ الصور لا تتغيّر بعد رفعها. الاستعادة: node tools/restore-snapshot.js */
+const recCount = d => Object.values(d.clinics || {}).reduce((n, c) => n + (c.patients || []).length + (c.archive || []).length, 0);
+function snapImages(dir, day) {
+  const src = path.join(DATA_DIR, 'img'); if (!fs.existsSync(src)) return;
+  const dst = path.join(dir, 'img-' + day);
+  for (const cid of fs.readdirSync(src)) {
+    const sd = path.join(src, cid); try { if (!fs.statSync(sd).isDirectory()) continue; } catch (e) { continue; }
+    const dd = path.join(dst, cid); fs.mkdirSync(dd, { recursive: true });
+    for (const n of fs.readdirSync(sd)) {
+      if (!n.endsWith('.jpg')) continue; const to = path.join(dd, n); if (fs.existsSync(to)) continue;
+      try { fs.linkSync(path.join(sd, n), to); } catch (e) { try { fs.copyFileSync(path.join(sd, n), to); } catch (e2) {} }
+    }
+  }
+}
 function dailySnapshot() {
   try {
     const dir = path.join(DATA_DIR, 'backups'); fs.mkdirSync(dir, { recursive: true });
-    const f = path.join(dir, 'db-' + new Date().toISOString().slice(0, 10) + '.json');
-    if (!fs.existsSync(f) && fs.existsSync(DB_FILE)) { flush(); fs.copyFileSync(DB_FILE, f); }
-    fs.readdirSync(dir).filter(n => /^db-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().reverse().slice(14).forEach(n => fs.rmSync(path.join(dir, n), { force: true }));
+    const day = new Date().toISOString().slice(0, 10), f = path.join(dir, 'db-' + day + '.json');
+    if (Object.keys(db.clinics).length) {
+      flush(); const nowN = recCount(db); let write = true;
+      if (fs.existsSync(f)) { try { const oldN = recCount(JSON.parse(fs.readFileSync(f, 'utf8'))); if (nowN < oldN * 0.8) { write = false; console.error(`⚠️ لم تُحدَّث لقطة اليوم: السجلات نقصت من ${oldN} إلى ${nowN}`); } } catch (e) {} }
+      if (write) { fs.writeFileSync(f + '.tmp', JSON.stringify({ ...db, sessions: {} }), { mode: 0o600 }); fs.renameSync(f + '.tmp', f); }
+      snapImages(dir, day);
+    }
+    const keepDays = fs.readdirSync(dir).filter(n => /^db-\d{4}-\d{2}-\d{2}\.json$/.test(n)).sort().reverse();
+    keepDays.slice(14).forEach(n => fs.rmSync(path.join(dir, n), { force: true }));
+    const keep = new Set(keepDays.slice(0, 14).map(n => n.slice(3, 13)));
+    fs.readdirSync(dir).filter(n => /^img-\d{4}-\d{2}-\d{2}$/.test(n) && !keep.has(n.slice(4))).forEach(n => fs.rmSync(path.join(dir, n), { recursive: true, force: true }));
   } catch (e) { console.error('تعذّرت اللقطة اليومية:', e.message); }
 }
 /* إنذار الراتب: قبل موعد الصرف بيوم (ويُرسَل صباح يوم الصرف أو بعده إن فات)، مرة لكل دورة، بعد الثامنة صباحاً بتوقيت العيادة */
@@ -1640,5 +1706,5 @@ function autoCheckIn() {
 }
 setTimeout(autoCheckIn, 15000).unref(); setInterval(autoCheckIn, 30000).unref();
 setTimeout(payCheck, 30000).unref(); setInterval(payCheck, 30 * 6e4).unref();
-setTimeout(dailySnapshot, 20000); setInterval(dailySnapshot, 6 * 36e5).unref();
+setTimeout(dailySnapshot, Math.max(100, +process.env.SNAPSHOT_FIRST_MS || 20000)); setInterval(dailySnapshot, Math.max(100, +process.env.SNAPSHOT_EVERY_MS || 6 * 36e5)).unref();
 server.listen(PORT, () => console.log(`عيادتي الذكية تعمل على المنفذ ${PORT} — البيانات في: ${DATA_DIR}`));

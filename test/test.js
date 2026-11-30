@@ -107,6 +107,7 @@ const pat = (n, o) => ({ name: n, birthYear: 1990, gender: 'ذكر', reason: 'ق
     r = await J('PUT', `/api/patients/${p2.id}`, A, { name: 'اسم معدّل', birthYear: 1991, gender: 'أنثى', phone: '0555123456', reason: 'استشارة وطوارئ' }); ok(r.s === 200 && r.j.name === 'اسم معدّل' && r.j.gender === 'أنثى' && r.j.phone === '0555123456', 'الطبيب يعدّل بيانات المريض أثناء المعاينة');
     r = await J('GET', `/api/ticket/${t2}`); ok(r.j.state === 'in', 'تذكرة 2: دورك الآن');
     r = await J('GET', '/api/archive?name=مريض1', A); ok(r.j.total === 1 && r.j.items[0].images.length === 1, 'البحث في الأرشيف');
+    ok(Array.isArray(r.j.items[0].tm) && r.j.items[0].tm.length >= 1 && r.j.items[0].tm[0].finishedAt > 0, 'بطاقة الأرشيف تحمل tm لمخطط الأسنان المصغّر (كل زيارات المريض)');
     ok(r.j.items[0].payments.length === 1 && r.j.items[0].payments[0].amt === 2000, 'الدفعة تظهر في سجل الأرشيف');
     { const all = (await J('GET', '/api/archive', A)).j, g = async v => (await J('GET', '/api/archive?reg=' + encodeURIComponent(v), A)).j.total; const [d, n, o] = [await g('doctor'), await g('nurse'), await g('online')];
       ok(d + n + o === all.total && Array.isArray(all.regNames), 'فلتر «من سجّل المريض» يقسم الأرشيف دون تداخل أو نقص'); ok(await g('nurse:اسم-غير-موجود') === 0, 'فلتر ممرضة غير موجودة = صفر'); }

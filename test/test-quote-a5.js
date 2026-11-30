@@ -1,0 +1,17 @@
+'use strict';
+/* حراسة إعدادات طباعة فاتورة التسعير على A5: node test/test-quote-a5.js
+   (الفحص البصري الفعلي للطباعة يتم في متصفح؛ هنا نمنع تراجع الثوابت والارتباط بين JS وCSS) */
+const fs = require('fs'), path = require('path'), assert = require('assert');
+const q = fs.readFileSync(path.join(__dirname, '..', 'public', 'quote.js'), 'utf8'), css = fs.readFileSync(path.join(__dirname, '..', 'public', 'style.css'), 'utf8');
+let n = 0; const ok = (c, m) => { assert.ok(c, m); n++; console.log('  ✓', m); };
+const m = q.match(/const Q_A5 = \{ w: (\d+), h: (\d+), m: (\d+) \}/); ok(!!m, 'ثوابت الورقة Q_A5 موجودة');
+const [w, h, mg] = m.slice(1).map(Number);
+ok(w === 148 && h === 210, 'المقاس A5 عمودي 148×210 مم');
+ok(/@page\{size:\$\{Q_A5\.w\}mm \$\{Q_A5\.h\}mm;margin:\$\{Q_A5\.m\}mm\}/.test(q), 'الطباعة تحقن @page بمقاس A5');
+ok(/\$\('#qPageSt'\)/.test(q) && /s2\.remove\(\)/.test(q), 'يُزال تنسيق الصفحة بعد الطباعة فلا يؤثر على طباعات أخرى (الوصفة وغيرها)');
+const cw = css.match(/#quotePrint\{box-sizing:border-box;width:(\d+)mm/); ok(!!cw, 'عرض الفاتورة في CSS محدد بالمليمتر');
+ok(+cw[1] === w - 2 * mg, `عرض الفاتورة (${cw[1]}مم) = عرض A5 − الهوامش (${w - 2 * mg}مم): JS وCSS متطابقان`);
+ok(/f >= 0\.8/.test(q), 'التصغير التلقائي لا ينزل عن 80% (قابلية القراءة)');
+ok(/body\.print-quote #quotePrint\{display:block!important;padding:0\}/.test(css), 'لا هامش مزدوج (padding صفر لأن @page يتولى الهامش)');
+ok(/#quotePrint \.qtable tr\{break-inside:avoid\}/.test(css) && /table-header-group/.test(css), 'صفوف الجدول لا تنقطع بين صفحتين وترويسته تتكرر');
+console.log(`\nنجحت كل الاختبارات: ${n}`);

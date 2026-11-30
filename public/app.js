@@ -42,7 +42,7 @@ const L = {
     t_skip_denied: 'رفض الطبيب إدخال {n} قبل دوره.', t_skip_sent: 'المريض ليس في أول القائمة. تم إرسال طلب تجاوز للطبيب!', t_busy: 'الطبيب مشغول حالياً بمعاينة مريض آخر.', t_registered: 'تم تسجيل المريض بنجاح!', t_saved: 'تم الحفظ بنجاح ✅',
     t_deleted: 'تم الحذف.', t_finished: 'تم إنهاء المعاينة وحفظ الملف في الأرشيف! ✅', t_nurse_added: 'تمت إضافة الممرضة بنجاح 👩‍⚕️', t_copied: 'تم النسخ ✅', t_img_ok: 'تمت إضافة الصور 📷', t_img_fail: 'تعذّر تحميل بعض الصور',
     c_del_patient: 'هل تأكدت من حذف هذا المريض؟', c_del_nurse: 'هل أنت متأكد من حذف حساب هذه الممرضة؟', c_del_arch: 'حذف هذا السجل نهائياً من الأرشيف؟', c_restore: 'سيتم استبدال بيانات المرضى والأرشيف الحالية بالنسخة الاحتياطية. المتابعة؟',
-    c_wipe: 'سيتم حذف كل المرضى والأرشيف والصور نهائياً. اكتب كلمة مرور الطبيب للتأكيد:', c_delacc: 'سيتم حذف حسابك وكل بياناته نهائياً ولا يمكن التراجع. اكتب كلمة مرور الطبيب للتأكيد:', restored: 'تمت الاستعادة: {p} مريض في الانتظار، {a} سجل أرشيف',
+    c_wipe: 'سيتم حذف كل المرضى والأرشيف والصور نهائياً. اكتب كلمة مرور الطبيب للتأكيد:', c_delacc: 'سيتم حذف حسابك وكل بياناته نهائياً ولا يمكن التراجع. اكتب كلمة مرور الطبيب للتأكيد:', restored: 'تمت الاستعادة: {p} مريض في الانتظار، {a} سجل أرشيف', restored_skip: '⚠️ لم تُستعَد بعض البيانات (غير صالحة أو ناقصة في الملف): {p} مريض، {a} سجل أرشيف، {i} صورة. نسخة من بياناتك السابقة محفوظة على الخادم.',
     cam_not_ready: 'الكاميرا غير جاهزة بعد', pass_mismatch: 'كلمتا المرور غير متطابقتين', bad_year: 'تحقق من اسم المريض وسنة الازدياد (1900 – {y})', notif_on: 'تم تفعيل الإشعارات', notif_denied: 'الإشعارات محظورة من إعدادات المتصفح', push_on: '✅ مفعّلة على هذا الجهاز', push_off: '⚠️ غير مفعّلة — اضغط «تفعيل» لتصلك التنبيهات والتطبيق مغلق', push_blocked: '⛔ محظورة — فعّلها من إعدادات الموقع في المتصفح/النظام', push_ios: 'ℹ️ على آيفون: أضف التطبيق إلى الشاشة الرئيسية (مشاركة ← إضافة إلى الشاشة الرئيسية) ثم افتحه وفعّل التنبيهات', push_unsupported: 'ℹ️ هذا المتصفح لا يدعم إشعارات النظام', push_fail: 'تعذّر تفعيل الإشعارات، حاول مجدداً', install_done: '✅ التطبيق مثبّت ويعمل كتطبيق مستقل', install_ready: 'اضغط «تثبيت» ليُضاف إلى شاشتك الرئيسية ويفتح كتطبيق مستقل', install_ios: 'على آيفون/آيباد: اضغط زر المشاركة في سفاري ثم «إضافة إلى الشاشة الرئيسية»', install_manual: 'من قائمة المتصفح ⋮ اختر «تثبيت التطبيق» أو «إضافة إلى الشاشة الرئيسية». (يتطلب اتصال HTTPS)', tr_add: '＋ إضافة علاج', tr_name_ph: 'اسم العلاج', tr_hint: 'أضف علاجاتك أو عدّل أسماءها وأسعارها أو احذفها. تظهر هذه القائمة في واجهة المعاينة. السجلات القديمة في الأرشيف لا تتغيّر.', tr_last: 'يجب أن يبقى علاج واحد على الأقل', e_duplicate: 'اسم علاج مكرر', tr_empty_name: 'اكتب اسماً لكل علاج', tr_up: 'أعلى', tr_down: 'أسفل', tr_del: 'حذف',
     qr_title: 'تذكرة {n} — {name}', slip_title: 'تابع دورك من هاتفك', slip_sub: 'امسح الرمز لمعرفة عدد المنتظرين قبلك. لا تظهر لك بيانات أي مريض آخر.',
     e_bad_credentials: 'بيانات الدخول غير صحيحة', e_rate_limited: 'محاولات كثيرة، أعد المحاولة بعد قليل', e_exists: 'الاسم مستخدم مسبقاً', e_invalid_input: 'تحقق من البيانات المدخلة', e_forbidden: 'غير مسموح لك بهذا الإجراء',
@@ -86,7 +86,7 @@ const L = {
     t_skip_denied: 'The doctor declined to see {n} before their turn.', t_skip_sent: 'Patient is not first in the queue. Skip request sent to the doctor!', t_busy: 'The doctor is busy with another patient.', t_registered: 'Patient registered!', t_saved: 'Saved ✅',
     t_deleted: 'Deleted.', t_finished: 'Consultation finished and archived! ✅', t_nurse_added: 'Nurse added 👩‍⚕️', t_copied: 'Copied ✅', t_img_ok: 'Images added 📷', t_img_fail: 'Some images could not be uploaded',
     c_del_patient: 'Delete this patient?', c_del_nurse: "Delete this nurse's account?", c_del_arch: 'Permanently delete this archive record?', c_restore: 'Current patients and archive will be replaced by the backup. Continue?',
-    c_wipe: 'All patients, archive and images will be permanently deleted. Enter the doctor password to confirm:', c_delacc: 'Your account and all its data will be permanently deleted. Enter the doctor password to confirm:', restored: 'Restored: {p} waiting, {a} archive records',
+    c_wipe: 'All patients, archive and images will be permanently deleted. Enter the doctor password to confirm:', c_delacc: 'Your account and all its data will be permanently deleted. Enter the doctor password to confirm:', restored: 'Restored: {p} waiting, {a} archive records', restored_skip: '⚠️ Some data could not be restored (invalid or incomplete in the file): {p} patients, {a} archive records, {i} images. A copy of your previous data is kept on the server.',
     cam_not_ready: 'Camera not ready yet', pass_mismatch: 'Passwords do not match', bad_year: 'Check patient name and birth year (1900 – {y})', notif_on: 'Notifications enabled', notif_denied: 'Notifications are blocked in browser settings', push_on: '✅ Enabled on this device', push_off: '⚠️ Not enabled — tap “Enable” to receive alerts while the app is closed', push_blocked: '⛔ Blocked — allow notifications in the site/system settings', push_ios: 'ℹ️ On iPhone: add the app to the Home Screen (Share → Add to Home Screen), open it, then enable alerts', push_unsupported: 'ℹ️ This browser does not support system notifications', push_fail: 'Could not enable notifications, please retry', install_done: '✅ The app is installed and runs standalone', install_ready: 'Tap “Install” to add it to your home screen and open it as a standalone app', install_ios: 'On iPhone/iPad: tap Share in Safari, then “Add to Home Screen”', install_manual: 'From the browser menu ⋮ choose “Install app” or “Add to Home screen”. (Requires HTTPS)', tr_add: '＋ Add treatment', tr_name_ph: 'Treatment name', tr_hint: 'Add your treatments, or edit their names and prices, or delete them. This list appears in the consultation screen. Existing archive records are not changed.', tr_last: 'At least one treatment must remain', e_duplicate: 'Duplicate treatment name', tr_empty_name: 'Enter a name for every treatment', tr_up: 'Up', tr_down: 'Down', tr_del: 'Delete',
     qr_title: 'Ticket {n} — {name}', slip_title: 'Follow your turn on your phone', slip_sub: "Scan the code to see how many people are ahead of you. You can't see any other patient's data.",
     e_bad_credentials: 'Incorrect login details', e_rate_limited: 'Too many attempts, try again shortly', e_exists: 'Name already in use', e_invalid_input: 'Please check the entered data', e_forbidden: 'You are not allowed to do this',
@@ -222,6 +222,8 @@ Object.assign(L.en, { pl_del_sess: 'Remove a session from this treatment', pl_se
 Object.assign(L.ar, { col_on_l: 'تلوين السن', col_part_l: 'أثناء العلاج', col_done_l: 'عند الاكتمال', col_hint: 'لكل علاج: لون السن أثناء العلاج (حصص متبقية) ولونه عند اكتمال الحصص، ويظهران في مخطط الأسنان بالمعاينة وفي سجل المريض.' });
 Object.assign(L.en, { col_on_l: 'Color the tooth', col_part_l: 'In progress', col_done_l: 'Completed', col_hint: 'Per treatment: tooth color while sessions remain and once completed; shown in the consultation tooth chart and the patient record.' });
 Object.assign(L.ar, { pf_title: 'ملفات المريض السابقة', pf_sub: 'صور وأشعة من زيارات سابقة — اطّلع عليها قبل أي إجراء (اضغط للتكبير)' });
+Object.assign(L.ar, { pn_title: 'ملاحظات سابقة في سجل المريض', pn_sub: 'ملاحظات الزيارات السابقة — اقرأها قبل أي إجراء' });
+Object.assign(L.en, { pn_title: 'Previous notes in patient record', pn_sub: 'Notes from earlier visits — read before any procedure' });
 Object.assign(L.en, { pf_title: 'Previous patient files', pf_sub: 'Photos / X-rays from earlier visits — review before any procedure (tap to enlarge)' });
 Object.assign(L.ar, { ap_came: 'حضر في موعده', ap_early: 'حضر مبكرًا بـ {n} يوم', ap_came_late: 'حضر متأخرًا {n} يوم' });
 Object.assign(L.en, { ap_came: 'Arrived on time', ap_early: 'Arrived {n} day(s) early', ap_came_late: 'Arrived {n} day(s) late' });
@@ -283,7 +285,7 @@ const waitText = ts => fmtMin(Math.floor((Date.now() - ts) / 60000));
 function appDialog({ msg, input, def, pass, num, okL, noL, cancelL }) {
   return new Promise(res => {
     const m = document.createElement('div'); m.className = 'modal-overlay active'; m.style.zIndex = 30000;
-    m.innerHTML = `<div class="modal-card" style="max-width:420px" role="dialog" aria-modal="true"><div style="white-space:pre-line;line-height:1.7;font-size:15px;margin-bottom:12px">${esc(msg)}</div>${input ? `<input class="app-dlg-in" type="${pass ? 'password' : num ? 'number' : 'text'}"${num ? ` step="any" min="0" inputmode="decimal" aria-label="${esc(msg)}"` : ''} value="${esc(def == null ? '' : def)}"${pass ? ' autocomplete="current-password"' : ''} style="width:100%;box-sizing:border-box;margin-bottom:12px">` : ''}<div style="display:flex;gap:10px"><button type="button" class="btn-primary" data-d="ok">${esc(okL || t('dlg_ok'))}</button>${cancelL ? `<button type="button" class="btn-primary btn-green" data-d="no">${esc(noL)}</button><button type="button" class="btn-action btn-red" style="width:30%" data-d="cx">${t('cancel')}</button>` : `<button type="button" class="btn-action btn-red" style="width:35%" data-d="no">${esc(noL || t('cancel'))}</button>`}</div></div>`;
+    m.innerHTML = `<div class="modal-card modal-sm" role="dialog" aria-modal="true"><div class="modal-msg">${esc(msg)}</div>${input ? `<input class="app-dlg-in" type="${pass ? 'password' : num ? 'number' : 'text'}"${num ? ` step="any" min="0" inputmode="decimal" aria-label="${esc(msg)}"` : ''} value="${esc(def == null ? '' : def)}"${pass ? ' autocomplete="current-password"' : ''} >` : ''}<div class="modal-actions"><button type="button" class="btn-primary" data-d="ok">${esc(okL || t('dlg_ok'))}</button>${cancelL ? `<button type="button" class="btn-action" data-d="no">${esc(noL)}</button><button type="button" class="btn-action btn-ghost" data-d="cx">${t('cancel')}</button>` : `<button type="button" class="btn-action btn-ghost" data-d="no">${esc(noL || t('cancel'))}</button>`}</div></div>`;
     const inp = m.querySelector('input'), no = input || cancelL ? null : false, val = () => input ? inp.value : true;
     const done = v => { document.removeEventListener('keydown', key, true); m.remove(); res(v); };
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(no); } else if (e.key === 'Enter' && !(e.target && e.target.tagName === 'BUTTON')) { e.preventDefault(); e.stopPropagation(); done(val()); } };
@@ -659,13 +661,13 @@ function finishSummary(pid, m) {
     const age = pt.birthYear ? `${new Date().getFullYear() - pt.birthYear} ${t('years_short')}` : '';
     const durMin = Math.max(1, Math.round((Date.now() - (pt.startedAt || Date.now())) / 6e4));   // نفس معادلة الخادم لمدة المعاينة المحفوظة في الأرشيف
     const el = document.createElement('div'); el.className = 'modal-overlay active'; el.style.zIndex = 30000;
-    el.innerHTML = `<div class="modal-card fs-card" role="dialog" aria-modal="true"><h3 class="fs-title">📋 ${t('fs_title')}</h3>
+    el.innerHTML = `<div class="modal-card fs-card" role="dialog" aria-modal="true"><div class="modal-head"><h3 class="fs-title">📋 ${t('fs_title')}</h3></div>
       <div class="fs-pat"><b>${esc(pt.name || '')}</b><span>${[age, pt.gender ? esc(genderL(pt.gender)) : '', pt.phone ? '☎️ <span dir="ltr">' + esc(pt.phone) + '</span>' : '', pt.ticketNo ? t('ticket_no') + ' ' + pt.ticketNo : ''].filter(Boolean).join(' · ')}</span></div>
       <div class="fs-dur">⏱ ${t('dur_l')}: <b>${fmtMin(durMin)}</b></div>
       <div class="fs-sec">${t('fs_treat')}</div>${lines || `<div class="hint">${t('pl_none')}</div>`}${prev ? `<div class="fs-item"><div class="fs-it-h"><b>${t('fs_prev_pay')}</b></div>${prev}</div>` : ''}
       ${nxSummaryHTML()}${notes ? `<div class="fs-sec">${t('notes_l')}</div><div class="fs-notes">${esc(notes)}</div>` : ''}
       <div class="fs-tot">${row(t('pl_sum_today'), money(m.due))}${row(t('pl_sum_paid'), money(m.pay))}${m.w > 0 ? row('🏺 ' + t('pl_sum_wal'), money(m.w), 'fs-sub2') + row('💵 ' + t('pl_sum_cash'), money(m.cash), 'fs-sub2') : ''}${row(t('pl_sum_after'), money(m.after), m.after > 0 ? 'fs-bad fs-big' : 'fs-ok fs-big')}</div>
-      <div class="fs-btns"><button type="button" class="btn-action btn-green" data-d="ok">✔ ${t('fs_ok')}</button><button type="button" class="btn-action" data-d="no">↩ ${t('fs_back')}</button></div></div>`;
+      <div class="fs-btns modal-actions"><button type="button" class="btn-primary" data-d="ok">✔ ${t('fs_ok')}</button><button type="button" class="btn-action btn-ghost" data-d="no">↩ ${t('fs_back')}</button></div></div>`;
     const done = v => { document.removeEventListener('keydown', key, true); el.remove(); res(v); };
     const key = e => { if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); done(false); } };
     el.addEventListener('click', e => { e.stopPropagation(); const b = e.target.closest('[data-d]'); if (b) done(b.dataset.d === 'ok'); });
@@ -811,16 +813,20 @@ function recalc() { const b = $('#planBox'); if (!b) return; contBarUpdate(); pt
 const unRemove = (th, tr) => { for (const k of [...S.removed]) { const [a, b] = k.split('|'); if ((th && a === th) || (tr && b === tr)) S.removed.delete(k); } };
 /* ملفات المريض السابقة (صور/أشعة زيارات سابقة): تظهر أعلى المعاينة ليطّلع عليها الطبيب قبل أي إجراء */
 function ptFilesHTML(a) {
-  const f = S.ptFiles; if (!a || !f || f.pid !== a.id || !f.items.length) return '';
+  const f = S.ptFiles; if (!a || !f || f.pid !== a.id || !(f.items.length || (f.notes || []).length)) return '';
   const n = f.items.reduce((x, r) => x + r.images.length, 0);
-  return `<div class="pf-box"><div class="pf-h">📎 ${t('pf_title')} <span class="count-badge">${n}</span></div><div class="pf-sub">${t('pf_sub')}</div>${f.items.map(r => `<div class="pf-g"><div class="pf-d">${esc(r.label)}</div><div class="pf-row">${r.images.map(i => `<div class="pf-th"><img data-rec="${esc(r.id)}" data-img="${esc(i)}" data-act="lightbox" alt=""></div>`).join('')}</div></div>`).join('')}</div>`;
+  const nb = (f.notes || []).length ? `<div class="pf-box pf-notes"><div class="pf-h">📝 ${t('pn_title')} <span class="count-badge">${f.notes.length}</span></div><div class="pf-sub">${t('pn_sub')}</div>${f.notes.map(r => `<div class="pf-g"><div class="pf-d">${esc(r.label)}</div><div class="pn-t">${esc(r.text)}</div></div>`).join('')}</div>` : '';
+  if (!f.items.length) return nb;
+  return nb + `<div class="pf-box"><div class="pf-h">📎 ${t('pf_title')} <span class="count-badge">${n}</span></div><div class="pf-sub">${t('pf_sub')}</div>${f.items.map(r => `<div class="pf-g"><div class="pf-d">${esc(r.label)}</div><div class="pf-row">${r.images.map(i => `<div class="pf-th"><img data-rec="${esc(r.id)}" data-img="${esc(i)}" data-act="lightbox" alt=""></div>`).join('')}</div></div>`).join('')}</div>`;
 }
 async function loadPtFiles(a) {
   try {
     const r = await api('GET', '/api/history?name=' + encodeURIComponent(a.name) + '&year=' + encodeURIComponent(a.birthYear));
     if (!S.me || $('#consultationArea').dataset.pid !== a.id) return;
     const nm = x => (x.lines && x.lines.length ? x.lines.map(l => l.treatment).join(' + ') : (x.treatments ? x.treatments.join(' + ') : x.treatment || ''));
-    S.ptFiles = { pid: a.id, items: (r.records || []).filter(x => x.images && x.images.length).sort((p, q) => (q.finishedAt || 0) - (p.finishedAt || 0)).map(x => ({ id: x.id, images: x.images, label: ymd(x.finishedAt) + (nm(x) ? ' · ' + nm(x) : '') })) };
+    const rs = (r.records || []).slice().sort((p, q) => (q.finishedAt || 0) - (p.finishedAt || 0));
+    const lab = x => ymd(x.finishedAt) + (nm(x) ? ' · ' + nm(x) : '');
+    S.ptFiles = { pid: a.id, notes: rs.filter(x => (x.notes || '').trim()).map(x => ({ label: lab(x), text: x.notes.trim() })), items: (r.records || []).filter(x => x.images && x.images.length).sort((p, q) => (q.finishedAt || 0) - (p.finishedAt || 0)).map(x => ({ id: x.id, images: x.images, label: ymd(x.finishedAt) + (nm(x) ? ' · ' + nm(x) : '') })) };
     const box = $('#ptFiles'); if (box) { box.innerHTML = ptFilesHTML(a); hydrate(box); }
   } catch (e) {}
 }
@@ -940,10 +946,16 @@ async function copyText(s) {
 }
 
 /* ===================== الصور والكاميرا ===================== */
-function toJpegBlob(src, w, h) {
-  const k = Math.min(1, 1280 / Math.max(w, h)), c = document.createElement('canvas'); c.width = Math.round(w * k); c.height = Math.round(h * k);
-  c.getContext('2d').drawImage(src, 0, 0, c.width, c.height);
-  return new Promise(res => c.toBlob(res, 'image/jpeg', 0.82));
+/* جودة عالية: حتى 2560px وجودة 0.92؛ إن تجاوز الملف حدّ الخادم (4MB) نخفّض الجودة ثم الأبعاد تدريجياً */
+async function toJpegBlob(src, w, h) {
+  const LIMIT = 3.8e6; let k = Math.min(1, 2560 / Math.max(w, h)), q = 0.92, blob = null;
+  for (let i = 0; i < 8; i++) {
+    const c = document.createElement('canvas'); c.width = Math.max(1, Math.round(w * k)); c.height = Math.max(1, Math.round(h * k));
+    const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(src, 0, 0, c.width, c.height);
+    blob = await new Promise(res => c.toBlob(res, 'image/jpeg', q)); if (!blob || blob.size <= LIMIT) break;
+    if (q > 0.84) q = 0.84; else { k *= 0.85; q = 0.88; }
+  }
+  return blob;
 }
 async function fileToBitmap(f) {
   try { return await createImageBitmap(f, { imageOrientation: 'from-image' }); } catch (e) {}
@@ -954,7 +966,7 @@ let camStream = null;
 async function openCamera(pid) {
   S.activePid = pid;
   try {
-    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+    camStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' }, width: { ideal: 1920 }, height: { ideal: 1080 } }, audio: false });
     $('#cameraVideo').srcObject = camStream; openModal('cameraLiveModal');
   } catch (e) { pickFile(pid); }
 }
@@ -1010,7 +1022,7 @@ function archCardG(a) {
     <div style="font-size:12px;color:var(--text-secondary);margin-top:6px">${t('date_l')} ${ymdHM(m.finishedAt)} · ${t('wait_s')} ${fmtMin(m.waitMin)} · <b style="color:var(--primary-sage)">⏱ ${t('dur_l')} ${fmtMin(m.durationMin)}</b></div></div></div>`;
   return `<li class="patient-card${rem > 0 || a.patDebt > 0 ? ' has-debt' : a.wallet > 0 ? ' has-wallet' : ''}" style="align-items:flex-start" data-act="patHistory" data-name="${esc(a.name)}" data-year="${a.birthYear}"><div style="min-width:0;flex:1"><strong style="font-size:15px">${esc(a.name)}</strong> ${vcB(a.vc, a.ap)} <span class="badge">${t('hist_visit_n', { n: g.length })}</span>${due > 0 ? ` <span class="badge" style="background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)">${t('due_l')} ${money(due)}</span>` : ''}${a.patDebt > 0 ? ` <span class="badge debt-badge">${t('pat_debt')} ${money(a.patDebt)}</span>` : ''}${rem > 0 ? ` <span class="badge" style="background:color-mix(in srgb,var(--danger-soft,#e8607a) 20%,transparent);color:var(--danger-soft,#e8607a)">${t('rem_l')} ${money(rem)}</span>` : (due > 0 ? ` <span class="badge" style="background:color-mix(in srgb,#2e9e6b 18%,transparent);color:#2e9e6b">${t('paid_full')}</span>` : '')}${a.wallet > 0 ? ` <span class="badge" style="background:color-mix(in srgb,#3b82c4 18%,transparent);color:#3b82c4">${t('wal_bal_b')} ${money(a.wallet)}</span>` : ''}
     <div style="font-size:12px;color:var(--text-secondary);margin:4px 0 8px">${t('sex')}: <strong>${esc(genderL(a.gender))}</strong> | ${t('birth')}: <strong>${a.birthYear}</strong> (${a.age} ${t('years_short')}) | ${t('reason_s')}: ${esc(reasonL(a.reason))} ${DENT() ? ` | ${t('tooth')}: <strong style="color:var(--warning-warm)">${esc(a.tooth || '---')}</strong>` : ''}</div>
-    ${g.map(blk).join('')}</div></li>`;
+    ${DENT() && a.tm && a.tm.length ? `<div class="wl-teeth ar-teeth">${teethMapHTML(a.tm)}</div>` : ''}${g.map(blk).join('')}</div></li>`;
 }
 function renderArchive() {
   $('#archiveResultCount').textContent = S.archive.total; $('#archiveSum').innerHTML = S.archive.walSum ? `🏺 ${t('money_wal_sum')} <b>${money(S.archive.walSum)}</b>` : (S.archive.sum || S.archive.paidSum) ? `<span title="${esc(t('sum_hint'))}">${t('total_due')} <b>${money(S.archive.sum)}</b> · ${t('total_paid')} <b style="color:var(--success,#2e9e6b)">${money(S.archive.paidSum)}</b>${S.archive.debt ? ` · ${t('total_debt')} <b style="color:var(--danger-soft,#e8607a)">${money(S.archive.debt)}</b>` : ''}</span>` : '';
@@ -1210,13 +1222,12 @@ function renderApptGate() {
 function ensureApptModal() {
   if ($('#set_apptModal')) return;
   const m = document.createElement('div'); m.id = 'set_apptModal'; m.className = 'modal-overlay';
-  m.innerHTML = `<div class="modal-card" style="text-align:start"><h5 style="margin-bottom:12px;color:var(--primary-sage)">📅 <span data-i18n="set_appt"></span></h5>
+  m.innerHTML = `<div class="modal-card"><div class="modal-head"><h4>📅 <span data-i18n="set_appt"></span></h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="apptMode">
       <div class="settings-item"><div><strong data-i18n="appt_enable"></strong><div class="hint" data-i18n="appt_enable_sub"></div></div><label class="toggle-switch"><input type="checkbox" class="apptEnabled"><span class="slider"></span></label></div>
       <div class="form-group" style="margin-top:12px"><label data-i18n="appt_days"></label><div class="apptDays" style="display:flex;flex-wrap:wrap;gap:8px;margin-top:6px"></div></div>
-      <button type="submit" class="btn-action" data-i18n="save"></button>
-      <div class="hint" style="margin-top:10px" data-i18n="appt_hint"></div>
-      <button type="button" class="btn-action btn-red" style="margin-top:10px" data-act="closeModal" data-i18n="cancel"></button>
+      <div class="hint" data-i18n="appt_hint"></div>
+      <div class="modal-actions"><button type="submit" class="btn-primary" data-i18n="save"></button><button type="button" class="btn-action btn-ghost" data-act="closeModal" data-i18n="cancel"></button></div>
     </form></div>`;
   document.body.appendChild(m);
 }
@@ -1579,7 +1590,7 @@ const ACT = {
     const a = archFind(el.dataset.id); if (!a) return;
     let m = $('#archEditModal'); if (m) m.remove(); m = document.createElement('div'); m.id = 'archEditModal'; m.className = 'modal-overlay';
     const f = (id, label, val, extra) => `<div class="form-group"><label>${esc(label)}</label><input id="ae${id}" value="${esc(val == null ? '' : val)}" ${extra || ''}></div>`;
-    m.innerHTML = `<div class="modal-card"><h3 style="margin-bottom:12px;font-size:16px">${t('ae_title')}</h3>
+    m.innerHTML = `<div class="modal-card"><div class="modal-head"><h3>${t('ae_title')}</h3><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
       ${f('Name', t('ae_name'), a.name, 'maxlength="80"')}${f('Year', t('ae_year'), a.birthYear, 'type="number" min="1900" max="' + YEAR + '"')}
       <div class="form-group"><label>${t('sex')}</label><select id="aeGender"><option value="ذكر"${a.gender !== 'أنثى' ? ' selected' : ''}>${t('male')}</option><option value="أنثى"${a.gender === 'أنثى' ? ' selected' : ''}>${t('female')}</option></select></div>
       <div class="form-group"><label>${t('reason_s')}</label><select id="aeReason">${REASONS.map(r => `<option value="${esc(r[0])}"${a.reason === r[0] ? ' selected' : ''}>${esc(settings.lang === 'en' ? r[1] : r[0])}</option>`).join('')}</select></div>
@@ -1589,7 +1600,7 @@ const ACT = {
       <div style="display:flex;gap:10px">${f('Price', t('ae_price'), a.price == null ? '' : a.price, 'type="number" min="0" step="any"')}${f('Paid', t('ae_paid'), a.paid, 'type="number" min="0" step="any"')}</div>
       <label style="display:flex;gap:6px;align-items:center;font-size:13px"><input type="checkbox" id="aeFollow"${a.followUp ? ' checked' : ''}> ${t('ae_follow')}</label>
       <div class="hint" style="margin-top:6px">${t('ae_hint')}</div>
-      <div style="display:flex;gap:10px;margin-top:16px"><button type="button" class="btn-primary" data-act="editArchiveSave" data-id="${a.id}">${t('save')}</button><button type="button" class="btn-action btn-red" style="width:35%" data-act="closeModal">${t('cancel')}</button></div></div>`;
+      <div class="modal-actions"><button type="button" class="btn-primary" data-act="editArchiveSave" data-id="${a.id}">${t('save')}</button><button type="button" class="btn-action btn-ghost" data-act="closeModal">${t('cancel')}</button></div></div>`;
     document.body.appendChild(m); m.classList.add('active');
   },
   async editArchiveSave(el) {
@@ -1625,7 +1636,7 @@ const ACT = {
     const i = document.createElement('input'); i.type = 'file'; i.accept = '.json,application/json';
     i.onchange = async () => {
       const f = i.files[0]; if (!f || !await appConfirm(t('c_restore'))) return;
-      let txt = ''; const r = await run(async () => api('POST', '/api/restore', undefined, { text: (txt = await f.text()) })); if (r) { restoreUi(txt); toast(t('restored', { p: r.patients, a: r.archive }), 'success'); await reloadMe(); loadArchive(true); }
+      let txt = ''; const r = await run(async () => api('POST', '/api/restore', undefined, { text: (txt = await f.text()) })); if (r) { restoreUi(txt); toast(t('restored', { p: r.patients, a: r.archive }), 'success'); const sk = r.skipped; if (sk && (sk.patients || sk.archive || sk.images)) toast(t('restored_skip', { p: sk.patients, a: sk.archive, i: sk.images }), 'warning'); await reloadMe(); loadArchive(true); }
     }; i.click();
   },
   async toggleProtect() {
@@ -1885,7 +1896,7 @@ const acOff = el => {
 };
 ['focusin', 'pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, e => acOff(e.target), true));
 document.querySelectorAll('input,textarea').forEach(acOff);
-const APP_VER = 'v186';
+const APP_VER = 'v194';
 Object.assign(L.ar, { set_about: 'عن البرنامج' });
 Object.assign(L.en, { set_about: 'About' });
 const ABOUT = {

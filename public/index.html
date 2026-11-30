@@ -32,7 +32,7 @@
 <!-- مهام الطبيب للممرضة -->
 <div id="tasksModal" class="modal-overlay">
   <div class="modal-card">
-    <div class="modal-head"><h4 data-i18n="task_title">📌 مهمة للممرضة</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="task_title">📌 مهمة للممرضة</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="sendTask" autocomplete="off">
       <div class="form-group"><label data-i18n="task_to_l">إرسال إلى:</label><select id="taskTo"></select></div>
       <div class="form-group"><textarea id="taskText" maxlength="300" rows="3" data-i18n-ph="task_ph" placeholder="اكتب المهمة…"></textarea></div>
@@ -56,11 +56,11 @@
 <div id="skipQueueModal" class="modal-overlay">
   <div class="modal-card" style="text-align:center">
     <div style="font-size:36px;margin-bottom:10px">⚠️</div>
-    <h3 style="margin-bottom:10px;font-size:18px;color:var(--warning-warm)" data-i18n="skip_title">تنبيه تخطي الدور!</h3>
+    <div class="modal-head"><h3 data-i18n="skip_title">تنبيه تخطي الدور!</h3></div>
     <p id="skipQueueMessage" style="font-size:14px;color:var(--text-secondary);margin-bottom:20px;line-height:1.6"></p>
-    <div style="display:flex;gap:10px">
-      <button type="button" class="btn-primary btn-green" style="flex:1" data-act="skipAllow" data-i18n="skip_allow">نعم، السماح بالدخول ✅</button>
-      <button type="button" class="btn-action btn-red" style="flex:1;padding:12px" data-act="skipDeny" data-i18n="skip_deny">رفض ❌</button>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" data-act="skipAllow" data-i18n="skip_allow">نعم، السماح بالدخول ✅</button>
+      <button type="button" class="btn-action btn-ghost" data-act="skipDeny" data-i18n="skip_deny">رفض ❌</button>
     </div>
   </div>
 </div>
@@ -68,11 +68,11 @@
 <!-- الكاميرا -->
 <div id="cameraLiveModal" class="modal-overlay">
   <div class="modal-card" style="text-align:center">
-    <h3 style="margin-bottom:12px;font-size:16px" data-i18n="camera_title">كاميرا المعاينة المباشرة 📸</h3>
+    <div class="modal-head"><h3 data-i18n="camera_title">كاميرا المعاينة المباشرة 📸</h3><button type="button" class="btn-action btn-ghost modal-x" data-act="closeCamera" aria-label="close">✕</button></div>
     <video id="cameraVideo" autoplay playsinline muted style="width:100%;max-height:60vh;border-radius:12px;background:#000;object-fit:cover"></video>
-    <div style="display:flex;gap:10px;margin-top:15px">
-      <button type="button" class="btn-primary btn-green" data-act="snap" data-i18n="snap">التقاط الآن 📸</button>
-      <button type="button" class="btn-action btn-red" style="width:35%" data-act="closeCamera" data-i18n="close">إغلاق</button>
+    <div class="modal-actions">
+      <button type="button" class="btn-primary" data-act="snap" data-i18n="snap">التقاط الآن 📸</button>
+      <button type="button" class="btn-action btn-ghost" data-act="closeCamera" data-i18n="close">إغلاق</button>
     </div>
   </div>
 </div>
@@ -80,12 +80,12 @@
 <!-- تعديل مريض -->
 <div id="editPatientModal" class="modal-overlay">
   <form class="modal-card" data-form="editPatient">
-    <h3 style="margin-bottom:15px;font-size:16px" data-i18n="edit_patient">تعديل بيانات المريض ✏️</h3>
+    <div class="modal-head"><h3 data-i18n="edit_patient">تعديل بيانات المريض ✏️</h3><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <input type="hidden" id="editPatientId">
     <div id="editFields"></div>
-    <div style="display:flex;gap:10px;margin-top:20px">
+    <div class="modal-actions">
       <button type="submit" class="btn-primary" data-i18n="save">حفظ ✅</button>
-      <button type="button" class="btn-action btn-red" style="width:35%" data-act="closeModal" data-i18n="cancel">إلغاء</button>
+      <button type="button" class="btn-action btn-ghost" data-act="closeModal" data-i18n="cancel">إلغاء</button>
     </div>
   </form>
 </div>
@@ -93,16 +93,16 @@
 <!-- تعديل ممرضة -->
 <div id="editNurseModal" class="modal-overlay">
   <form class="modal-card" data-form="editNurse">
-    <h3 style="margin-bottom:15px;font-size:16px" data-i18n="edit_nurse">تعديل بيانات الممرضة ✏️</h3>
+    <div class="modal-head"><h3 data-i18n="edit_nurse">تعديل بيانات الممرضة ✏️</h3><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <input type="hidden" id="editNurseId">
     <div class="form-group"><label data-i18n="nurse_fullname">اسم الممرضة:</label><input type="text" id="editNurseName" maxlength="60" required></div>
     <div class="form-group"><label data-i18n="lbl_phone_s">رقم الهاتف:</label><input type="tel" id="editNursePhone" maxlength="25"></div>
     <div style="display:flex;gap:10px"><div class="form-group" style="flex:1"><label data-i18n="pay_day_l">يوم صرف الراتب (1-31):</label><input type="number" id="editNursePayDay" min="1" max="31" step="1" inputmode="numeric"></div>
     <div class="form-group" style="flex:1"><label data-i18n="pay_salary_l">مبلغ الراتب:</label><input type="number" id="editNurseSalary" min="0" step="any" inputmode="decimal"></div></div>
     <div class="form-group"><label data-i18n="new_pass_opt">كلمة مرور جديدة (اتركها فارغة لعدم التغيير):</label><input type="password" id="editNursePass" autocomplete="new-password" minlength="6" placeholder="••••••••"></div>
-    <div style="display:flex;gap:10px;margin-top:20px">
+    <div class="modal-actions">
       <button type="submit" class="btn-primary" data-i18n="save">حفظ ✅</button>
-      <button type="button" class="btn-action btn-red" style="width:35%" data-act="closeModal" data-i18n="cancel">إلغاء</button>
+      <button type="button" class="btn-action btn-ghost" data-act="closeModal" data-i18n="cancel">إلغاء</button>
     </div>
   </form>
 </div>
@@ -110,16 +110,16 @@
 <!-- QR المريض -->
 <div id="qrModal" class="modal-overlay">
   <div class="modal-card">
-    <h3 style="font-size:16px" id="qrTitle"></h3>
+    <div class="modal-head"><h3 id="qrTitle"></h3><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <p style="font-size:12px;color:var(--text-secondary);margin-top:4px" data-i18n="qr_help">اطلب من المريض مسح الرمز بكاميرا هاتفه ليتابع دوره دون أن يرى بيانات أي مريض آخر.</p>
     <div class="qr-box" id="qrBox"></div>
     <div class="qr-link" id="qrLink"></div>
     <div class="qr-warn" id="qrWarn" style="display:none" data-i18n="qr_local_warn">⚠️ عنوان هذا الموقع محلي؛ لن يفتحه هاتف المريض إلا إن كان على نفس الشبكة. يُفضّل نشر الخادم بعنوان عام (انظر README).</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px">
+    <div class="modal-actions">
       <button type="button" class="btn-action btn-green" data-act="qrPrint" data-i18n="print">🖨️ طباعة</button>
       <button type="button" class="btn-action" data-act="qrCopy" data-i18n="copy_link">نسخ الرابط</button>
       <button type="button" class="btn-action btn-yellow" id="qrShareBtn" data-act="qrShare" data-i18n="share">مشاركة</button>
-      <button type="button" class="btn-action btn-red" data-act="closeModal" data-i18n="close">إغلاق</button>
+      <button type="button" class="btn-action btn-ghost" data-act="closeModal" data-i18n="close">إغلاق</button>
     </div>
   </div>
 </div>
@@ -381,14 +381,14 @@
 <!-- سجل المريض الكامل -->
 <div id="historyModal" class="modal-overlay">
   <div class="modal-card settings-modal history-card">
-    <div class="modal-head"><h4 data-i18n="hist_title">📋 سجل المريض</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="hist_title">📋 سجل المريض</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <div id="historyBody"></div>
   </div>
 </div>
 <!-- نافذة إعدادات: clinic -->
 <div id="set_clinicModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_clinic">بيانات العيادة</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="set_clinic">بيانات العيادة</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="clinicInfo">
       <div class="form-group"><label data-i18n="clinic_name">اسم العيادة:</label><input type="text" class="setClinicName" maxlength="80" required></div>
       <div class="form-group"><label data-i18n="doc_name">اسم الطبيب:</label><input type="text" class="setDoctorName" maxlength="80" required></div>
@@ -399,7 +399,7 @@
 <!-- نافذة ربط واتساب (الطبيب) -->
 <div id="set_whatsappModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4>ربط واتساب العيادة 💬</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4>ربط واتساب العيادة 💬</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <div class="hint waState" style="font-weight:700;margin-bottom:10px"></div>
     <div class="form-group"><label>رقم واتساب العيادة</label><input type="tel" class="waNum" dir="ltr" placeholder="0550 12 34 56"></div>
     <div class="form-group"><label>معرّف حساب واتساب للأعمال (WhatsApp Business Account ID)</label><input type="text" class="waWaba" dir="ltr" inputmode="numeric" autocomplete="off"></div>
@@ -425,7 +425,7 @@
 <!-- نافذة إعدادات: schedule -->
 <div id="set_bookingModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_booking">الحجز عبر الإنترنت</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="set_booking">الحجز عبر الإنترنت</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="booking">
       <div class="settings-item"><div><strong data-i18n="bk_enable">تفعيل الحجز عبر الإنترنت</strong><div class="hint" data-i18n="bk_enable_sub">يستطيع المرضى اختيار يوم وساعة من صفحة الحجز</div></div>
         <label class="toggle-switch"><input type="checkbox" class="bkEnabled"><span class="slider"></span></label></div>
@@ -446,7 +446,7 @@
 </div>
 <div id="set_scheduleModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_schedule">تسجيل الممرضة للمرضى</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="set_schedule">تسجيل الممرضة للمرضى</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="schedule">
       <div class="settings-item"><div><strong data-i18n="sched_enable">تقييد وقت التسجيل</strong><div class="hint" data-i18n="sched_enable_sub">عند الإيقاف تسجّل الممرضة في أي وقت</div></div>
         <label class="toggle-switch"><input type="checkbox" class="schedEnabled"><span class="slider"></span></label></div>
@@ -462,13 +462,13 @@
 <!-- نافذة إعدادات: prices -->
 <div id="set_aboutModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_about">عن البرنامج</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="set_about">عن البرنامج</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <div class="about-body"></div>
   </div>
 </div>
 <div id="set_reasonsModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_reasons">قائمة أسباب الزيارة (العلاجات)</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="set_reasons">قائمة أسباب الزيارة (العلاجات)</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="reasons">
       <div class="hint" style="margin-bottom:10px" data-i18n="reasons_hint"></div>
       <div class="rs-list"></div>
@@ -479,7 +479,7 @@
 </div>
 <div id="set_pricesModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_prices">💰 الحصص والأسعار</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="set_prices">💰 الحصص والأسعار</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="prices">
       <div class="hint" style="margin-bottom:6px" data-i18n="prices_hint">سعر كل علاج. يظهر تلقائياً في المعاينة ويمكنك تعديله لكل مريض.</div>
       <div class="hint" style="margin-bottom:10px" data-i18n="tr_hint">أضف علاجاتك أو عدّل أسماءها وأسعارها أو احذفها. تظهر هذه القائمة في واجهة المعاينة.</div>
@@ -493,7 +493,7 @@
 <!-- نافذة إعدادات: الشكاوى والتشخيصات الجاهزة (لغير الأسنان) -->
 <div id="set_medModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_med">الشكاوى والتشخيصات الجاهزة</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="set_med">الشكاوى والتشخيصات الجاهزة</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="medLists">
       <div class="hint" style="margin-bottom:8px" data-i18n="med_lists_hint"></div>
       <div class="form-group"><label data-i18n="med_cl_l">الشكاوى الرئيسية الشائعة:</label><textarea class="medCl" rows="6" maxlength="6000"></textarea></div>
@@ -505,7 +505,7 @@
 <!-- نافذة إعدادات: pass -->
 <div id="set_passModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="chg_pass">تغيير كلمة المرور</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="chg_pass">تغيير كلمة المرور</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <form data-form="changePass">
       <input type="password" class="oldPass" autocomplete="current-password" required data-i18n-ph="old_pass">
       <input type="password" class="newPass" autocomplete="new-password" minlength="8" required data-i18n-ph="new_pass">
@@ -517,11 +517,11 @@
 <!-- نافذة إعدادات: قاعدة الأدوية -->
 <div id="set_drugsModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_drugs">قاعدة الأدوية 💊</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-head"><h4 data-i18n="set_drugs">قاعدة الأدوية 💊</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
     <div class="hint" id="drugsInfo" style="font-weight:600"></div>
     <input type="file" id="drugsFile" accept=".xlsx,.xlsm,.csv,.json,.txt,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,text/csv,application/json,text/plain" hidden>
     <div style="display:flex;gap:10px;margin-top:12px">
-      <button type="button" class="btn-action btn-green" style="flex:1;padding:12px" data-act="drugsPick" data-i18n="drugs_import">استيراد قائمة 📥</button>
+      <button type="button" class="btn-action btn-green" data-act="drugsPick" data-i18n="drugs_import">استيراد قائمة 📥</button>
       <button type="button" class="btn-action btn-red" style="flex:1;padding:12px" data-act="drugsClear" data-i18n="drugs_clear">حذف المستورد 🗑️</button>
     </div>
     <div class="hint" style="margin-top:10px" data-i18n="drugs_hint"></div>
@@ -530,10 +530,10 @@
 <!-- نافذة إعدادات: backup -->
 <div id="set_backupModal" class="modal-overlay">
   <div class="modal-card settings-modal">
-    <div class="modal-head"><h4 data-i18n="set_backup">النسخ الاحتياطي</h4><button type="button" class="btn-action btn-red modal-x" data-act="closeModal" aria-label="close">✕</button></div>
-    <div style="display:flex;gap:10px;margin-top:10px">
-      <button type="button" class="btn-action btn-green" style="flex:1;padding:12px" data-act="exportData" data-i18n="export_data">تصدير نسخة 📥</button>
-      <button type="button" class="btn-action btn-yellow" style="flex:1;padding:12px" data-act="importData" data-i18n="import_data">استعادة 📤</button>
+    <div class="modal-head"><h4 data-i18n="set_backup">النسخ الاحتياطي</h4><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
+    <div class="modal-actions">
+      <button type="button" class="btn-action btn-green" data-act="exportData" data-i18n="export_data">تصدير نسخة 📥</button>
+      <button type="button" class="btn-action btn-yellow" data-act="importData" data-i18n="import_data">استعادة 📤</button>
     </div>
     <div class="rxl-sec" style="margin-top:12px;border:1px solid rgba(128,128,150,.35);border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px"><b data-i18n="prot_title">🔒 حماية الأرشيف والتعديلات</b><button type="button" class="btn-action" id="protBtn" data-act="toggleProtect"></button><div class="hint" data-i18n="prot_hint"></div></div>
     <div class="hint" data-i18n="backup_hint">النسخة تشمل المرضى والأرشيف والصور (دون كلمات المرور).</div>

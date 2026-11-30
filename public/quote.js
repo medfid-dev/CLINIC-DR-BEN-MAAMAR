@@ -8,7 +8,7 @@ Object.assign(L.ar, { q_paid_today: 'المدفوع اليوم (غير المق�
   tab_quote_s: 'التسعير', q_title: '🧾 فاتورة تقدير الكلفة', q_hint: 'اضغط على سن أو عدة أسنان معاً ثم اختر العلاج لتطبيقه عليها كلها؛ تُحسب الكلفة من قائمة الأسعار.',
   q_name_ph: 'اسم المريض (اختياري)', q_pick: 'السن {n} — اختر علاجاته:', q_pick_none: 'اضغط على سن من المخطط لاختيار علاجه', q_general: 'بنود عامة (تُحسب مرة واحدة)',
   q_col_tr: 'العلاج', q_col_teeth: 'الأسنان', q_col_sub: 'المبلغ', q_total: 'الكلفة الإجمالية', q_disc: 'خصم', q_net: 'الصافي بعد الخصم', q_empty: 'لم تُحدَّد علاجات بعد',
-  q_print: '🖨️ طباعة الفاتورة', q_clear: 'مسح الكل', q_noprice: 'السعر غير محدّد في القائمة', q_sess: 'حصص', q_title_print: 'تقدير كلفة العلاج', q_note: 'هذا تقدير مبدئي قابل للتعديل حسب الحالة بعد الفحص.',
+  q_print: '🖨️ طباعة الفاتورة (A5)', q_clear: 'مسح الكل', q_noprice: 'السعر غير محدّد في القائمة', q_sess: 'حصص', q_title_print: 'تقدير كلفة العلاج', q_note: 'هذا تقدير مبدئي قابل للتعديل حسب الحالة بعد الفحص.',
   q_pct: '٪', q_amt: 'مبلغ', q_disc_amt: 'قيمة الخصم', q_inst: 'تقسيط الدفع', q_linst: 'قابل للتقسيط', q_now: 'تُدفع اليوم كاملة (علاجات غير مقسَّطة)', q_noinst: 'كل العلاجات المختارة غير قابلة للتقسيط: تُدفع كاملة اليوم', q_instpart: 'الجزء القابل للتقسيط', q_down: 'الدفعة الأولى (اليوم)', q_n: 'عدد الأقساط', q_half: '½ النصف', q_mon: 'القسط الشهري (المبلغ)', q_auto: 'يُحسب تلقائياً', q_gap: 'كل (يوم)', q_sched: 'جدول الأقساط', q_first: 'الدفعة الأولى', q_k: 'القسط {k}', q_date: 'التاريخ', q_each: '{n} أقساط', q_jaw_up: 'الفك العلوي', q_jaw_lo: 'الفك السفلي', q_right: 'يمين', q_left: 'يسار', q_remain: 'المتبقي للتقسيط',
   q_perm: 'دائمة', q_prim: 'لبنية', q_count: 'العدد', q_teeth_total: 'عدد الأسنان المحددة', q_sel_n: 'محدد: {n}', q_sel_up: 'كل العلوي', q_sel_lo: 'كل السفلي', q_sel_all: 'الكل', q_sel_none: 'إلغاء التحديد', q_pick_multi: 'الأسنان المحددة ({n}): {list} — اختر علاجاً لتطبيقه عليها كلها:', q_multi_hint: 'يمكنك تحديد عدة أسنان معاً ثم إضافة علاج واحد لها كلها.', q_teeth_n: 'سن', q_date: 'التاريخ', q_patient: 'المريض'
 });
@@ -16,7 +16,7 @@ Object.assign(L.en, { q_paid_today: 'Paid today (non-installment + down payment)
   tab_quote_s: 'Estimate', q_title: '🧾 Treatment cost estimate', q_hint: 'Tap a tooth that needs treatment, then pick its treatments; the cost comes from your price list.',
   q_name_ph: 'Patient name (optional)', q_pick: 'Tooth {n} — choose treatments:', q_pick_none: 'Tap a tooth on the chart to choose its treatment', q_general: 'General items (counted once)',
   q_col_tr: 'Treatment', q_col_teeth: 'Teeth', q_col_sub: 'Amount', q_total: 'Total cost', q_disc: 'Discount', q_net: 'Net after discount', q_empty: 'No treatments selected yet',
-  q_print: '🖨️ Print estimate', q_clear: 'Clear all', q_noprice: 'No price set in the list', q_sess: 'sessions', q_title_print: 'Treatment cost estimate', q_note: 'This is a preliminary estimate and may change after examination.',
+  q_print: '🖨️ Print estimate (A5)', q_clear: 'Clear all', q_noprice: 'No price set in the list', q_sess: 'sessions', q_title_print: 'Treatment cost estimate', q_note: 'This is a preliminary estimate and may change after examination.',
   q_pct: '%', q_amt: 'Amount', q_disc_amt: 'Discount value', q_inst: 'Pay in installments', q_linst: 'Installable', q_now: 'Paid in full today (non-installment treatments)', q_noinst: 'None of the selected treatments can be split: paid in full today', q_instpart: 'Installable part', q_down: 'Down payment (today)', q_n: 'Number of installments', q_half: '½ Half', q_mon: 'Monthly installment (amount)', q_auto: 'Calculated automatically', q_gap: 'Every (days)', q_sched: 'Installment schedule', q_first: 'Down payment', q_k: 'Installment {k}', q_date: 'Date', q_each: '{n} installments', q_jaw_up: 'Upper jaw', q_jaw_lo: 'Lower jaw', q_right: 'Right', q_left: 'Left', q_remain: 'Left to split',
   q_perm: 'Permanent', q_prim: 'Primary', q_count: 'Qty', q_teeth_total: 'Teeth selected', q_sel_n: 'Selected: {n}', q_sel_up: 'All upper', q_sel_lo: 'All lower', q_sel_all: 'All', q_sel_none: 'Clear selection', q_pick_multi: 'Selected teeth ({n}): {list} — pick a treatment to apply to all of them:', q_multi_hint: 'Select several teeth together, then add one treatment to all of them.', q_teeth_n: 'teeth', q_date: 'Date', q_patient: 'Patient'
 });
@@ -152,6 +152,15 @@ function qRender() {
   $('#qSwitch').innerHTML = `<button type="button" data-act="qSet" data-v="adult" class="${Q.set === 'adult' ? 'on' : ''}">${esc(t('q_perm'))}</button><button type="button" data-act="qSet" data-v="child" class="${Q.set === 'child' ? 'on' : ''}">${esc(t('q_prim'))}</button>`;
   $('#qChart').innerHTML = qChartHTML(false); $('#qPanel').innerHTML = qPanelHTML(); $('#qInv').innerHTML = qInvoiceHTML();
 }
+const Q_A5 = { w: 148, h: 210, m: 8 };   // ورقة A5 بالمليمتر + الهامش
+/* إن زاد المحتوى قليلاً عن صفحة A5 نصغّره تناسبياً (حتى 80% فقط حفاظاً على القراءة) ليبقى في ورقة واحدة؛ وما زاد عن ذلك يكمل على صفحة ثانية بحجمه الطبيعي وبسطور غير مقطوعة */
+function qFitA5(box) {
+  box.style.zoom = ''; const keep = box.style.cssText;
+  box.style.cssText = 'display:block;position:absolute;visibility:hidden;left:0;top:0';
+  const mm = 96 / 25.4, avail = (Q_A5.h - 2 * Q_A5.m) * mm * 0.97, h = box.scrollHeight;
+  box.style.cssText = keep;
+  const f = avail / h; if (f < 1 && f >= 0.8) box.style.zoom = f.toFixed(3);   // أقل من 80% يصبح الخط غير مقروء: نتركه بحجمه ويكمل على صفحة ثانية
+}
 function qPrintHTML() {
   const ls = qLines(), tot = qTotal(ls), disc = qDiscAmt(tot), me = S.me || {};
   return `<div class="qp" dir="${settings.lang === 'en' ? 'ltr' : 'rtl'}"><div class="qp-head"><div class="qp-clinic">${esc(me.clinicName || '')}</div>${me.role === 'doctor' && me.name ? `<div>${esc(t('hero_doc', { n: me.name }))}</div>` : ''}</div>
@@ -181,8 +190,16 @@ Object.assign(ACT, {
   qPrint() {
     if (!qLines().length) return toast(t('q_empty'), 'info');
     let box = $('#quotePrint'); if (!box) { box = document.createElement('div'); box.id = 'quotePrint'; document.body.appendChild(box); }
-    box.innerHTML = qPrintHTML(); document.body.classList.add('print-quote');
-    const done = () => { document.body.classList.remove('print-quote'); window.removeEventListener('afterprint', done); };
-    window.addEventListener('afterprint', done); setTimeout(() => window.print(), 60);
+    box.innerHTML = qPrintHTML(); qFitA5(box);
+    /* الفاتورة تُطبع دائماً على ورقة A5 عمودية (148×210 مم، هامش 8 مم) أياً كان حجم الورق الافتراضي للطابعة */
+    let st = $('#qPageSt'); if (st) st.remove(); st = document.createElement('style'); st.id = 'qPageSt'; st.textContent = `@page{size:${Q_A5.w}mm ${Q_A5.h}mm;margin:${Q_A5.m}mm}`; document.head.appendChild(st);
+    document.body.classList.add('print-quote');
+    const done = () => { document.body.classList.remove('print-quote'); const s2 = $('#qPageSt'); if (s2) s2.remove(); box.style.zoom = ''; window.removeEventListener('afterprint', done); };
+    window.addEventListener('afterprint', done);
+    /* المتصفح يطلب A5 من الطابعة لكن الورق الفعلي يُختار في نافذة الطباعة/تعريف الطابعة: تنبيه مرة واحدة (نفس مفتاح الوصفة بالمقاس نفسه) */
+    const sz = `${Q_A5.w}×${Q_A5.h} mm`, key = 'cc_rx_tip_' + sz; let seen = false; try { seen = !!localStorage.getItem(key); } catch (e) {}
+    const go = () => setTimeout(() => window.print(), 60);
+    if (seen || typeof appDialog !== 'function' || !L[settings.lang === 'en' ? 'en' : 'ar'].rxl_print_tip) return go();
+    appDialog({ msg: t('rxl_print_tip', { s: sz, n: 'A5' }), okL: t('rxl_print_go') }).then(v => { if (!v) return done(); try { localStorage.setItem(key, '1'); } catch (e) {} go(); });
   }
 });

@@ -214,9 +214,9 @@ function rxlOpen() {
   RXL.head = {}; RXL.dir = T.L.dir; RXL.lay = cur ? JSON.parse(JSON.stringify(cur)) : rxlNew(210, 297, RXL.dir); RXL.sel = 'clinic'; RXL.k = Math.round(rxlFit() * 20) / 20; RXL.dirty = false;
   let m = $('#rxlModal'); if (m) m.remove();
   m = document.createElement('div'); m.id = 'rxlModal'; m.className = 'modal-overlay active';
-  m.innerHTML = `<div class="modal-card rxl-card"><div class="rxl-head"><h4>${esc(t('rxl_title'))}</h4><span class="rxl-hb"><button type="button" class="btn-action" data-act="rxlTest">${esc(t('rxl_test'))}</button><button type="button" class="btn-action btn-green" data-act="rxlSave">${esc(t('rxl_save'))}</button><button type="button" class="btn-action btn-red" data-act="rxlClose">${esc(t('rxl_cancel'))}</button></span></div>
+  m.innerHTML = `<div class="modal-card rxl-card"><div class="modal-head rxl-head"><h4>${esc(t('rxl_title'))}</h4><span class="rxl-hb"><button type="button" class="btn-action btn-ghost" data-act="rxlTest">${esc(t('rxl_test'))}</button><button type="button" class="btn-action" data-act="rxlSave">${esc(t('rxl_save'))}</button><button type="button" class="btn-action btn-ghost modal-x" data-act="rxlClose" aria-label="${esc(t('rxl_cancel'))}" title="${esc(t('rxl_cancel'))}">✕</button></span></div>
     <div class="rxl-body"><div class="rxl-stage" id="rxlStage">${rxlStageHTML()}</div><div class="rxl-panel" id="rxlPanel"></div></div>
-    <div class="rxl-foot"><button type="button" class="btn-action" data-act="rxlReset">${esc(t('rxl_reset'))}</button><button type="button" class="btn-action" data-act="rxlHeadReset">${esc(t('rxt_reset'))}</button><button type="button" class="btn-action" data-act="rxlClassic">${esc(t('rxl_classic'))}</button></div></div>`;
+    <div class="rxl-foot"><button type="button" class="btn-action btn-ghost" data-act="rxlReset">${esc(t('rxl_reset'))}</button><button type="button" class="btn-action btn-ghost" data-act="rxlHeadReset">${esc(t('rxt_reset'))}</button><button type="button" class="btn-action btn-ghost" data-act="rxlClassic">${esc(t('rxl_classic'))}</button></div></div>`;
   document.body.appendChild(m); rxlPanel();
 }
 function rxlSelect(id) { RXL.sel = id; document.querySelectorAll('#rxlStage .rb').forEach(e => e.classList.toggle('sel', e.dataset.b === id)); rxlPanel(); }

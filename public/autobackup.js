@@ -14,6 +14,10 @@ Object.assign(L.ar, {
   ab_ask: 'ينصح باختيار مجلد على هذا الجهاز لتُحفظ فيه نسخة احتياطية يومية تلقائياً (آخر 14 يوماً). اختيار المجلد الآن؟', ab_ask_ok: 'اختيار مجلد', ab_ask_no: 'لاحقاً (تنزيل ملف)',
   ab_empty: '⚠️ تنبيه: سجلات الأرشيف على الخادم فارغة بينما كانت آخر نسخة تحوي {n} سجلاً. قد تكون البيانات مُسحت من الخادم (مثلاً بعد تحديث الاستضافة).\nلم أستبدل أي نسخة قديمة. استعدها من الإعدادات ← النسخ الاحتياطي ← «استعادة» باختيار آخر ملف نسخة.'
 });
+Object.assign(L.ar, { ab_bad: 'النسخة المُنشأة غير صالحة (فشل التحقق منها) فلم تُعتمد', ab_bad_size: 'حجم الملف المحفوظ لا يطابق النسخة', ab_dl_sent: '📥 أُرسلت النسخة كتنزيل — تأكد من ظهورها في التنزيلات. يُنصح باختيار مجلد للحفظ الموثوق', ab_dl_warn: '⚠️ النسخة نُزّلت كملف ولا يمكن التأكد من حفظها فعلاً (قد يحجبها المتصفح). اختر مجلداً (حاسوب) أو تحقق من التنزيلات.', ab_miss: '⚠️ النسخة محفوظة لكن ينقصها {m} صورة (ملفاتها غير موجودة على الخادم)', ab_miss_note: '⚠️ ينقص آخر نسخة {m} صورة' });
+Object.assign(L.en, { ab_bad: 'The generated backup is invalid (verification failed) and was not accepted', ab_bad_size: 'Saved file size does not match the backup', ab_dl_sent: '📥 Backup sent as a download — make sure it appears in your downloads. Choosing a folder is more reliable', ab_dl_warn: '⚠️ The backup was downloaded as a file and its saving cannot be confirmed (the browser may block it). Choose a folder (desktop) or check your downloads.', ab_miss: '⚠️ Backup saved but {m} images are missing from it (files not found on the server)', ab_miss_note: '⚠️ The last backup is missing {m} images' });
+Object.assign(L.ar, { ab_locked: '⏸️ الأرشيف محميّ بكلمة مرور: لن تُؤخذ النسخة التلقائية قبل فتحه (افتح الأرشيف وأدخل كلمة المرور)', ab_locked_note: '⏸️ بانتظار فتح الأرشيف المحميّ لأخذ النسخة', ab_big: '⚠️ حجم النسخة {s} ميغابايت يقترب من حدّ الاستعادة ({l} ميغابايت) وقد تفشل استعادتها. ارفع المتغيّر MAX_RESTORE_MB على الخادم', ab_big_note: '⚠️ حجم آخر نسخة قريب من حدّ الاستعادة' });
+Object.assign(L.en, { ab_locked: '⏸️ The archive is password-protected: the automatic backup will not run until you unlock it', ab_locked_note: '⏸️ Waiting for the protected archive to be unlocked', ab_big: '⚠️ Backup size {s} MB is close to the restore limit ({l} MB) and may fail to restore. Raise MAX_RESTORE_MB on the server', ab_big_note: '⚠️ The last backup is close to the restore size limit' });
 Object.assign(L.ar, { ab_open_q: 'تأكيد: أخذ النسخة الاحتياطية اليومية عند أول فتح للتطبيق كل يوم (بدل وقت محدد)؟' });
 Object.assign(L.en, { ab_open_q: 'Confirm: take the daily backup on the first app open each day (instead of a fixed time)?' });
 Object.assign(L.ar, { ab_last_note: '✅ آخر نسخة احتياطية: {d} — {n} سجلاً — {w}', ab_where_dir: 'في مجلد «{f}»', ab_where_dl: 'ملف نُزِّل على الجهاز', ab_next: '⏭️ النسخة القادمة: {d}', ab_next_open: 'عند أول فتح للتطبيق {d}', ab_none_note: '⚠️ لم تؤخذ أي نسخة احتياطية بعد' });
@@ -48,6 +52,21 @@ Object.assign(L.en, {
   const hGet = async () => { try { const d = await idb(); return await new Promise(ok => { const q = d.transaction('h').objectStore('h').get('dir'); q.onsuccess = () => ok(q.result || null); q.onerror = () => ok(null); }); } catch (e) { return null; } };
   const hSet = async v => { const d = await idb(); return new Promise((ok, no) => { const tx = d.transaction('h', 'readwrite'); if (v) tx.objectStore('h').put(v, 'dir'); else tx.objectStore('h').delete('dir'); tx.oncomplete = ok; tx.onerror = () => no(tx.error); }); };
   let busy = false, busyAt = 0, waiting = false;
+  const RESET = { n: -1, last: '', lastTs: 0, miss: 0, big: 0, locked: 0, where: '' };
+  /* الإعداد محفوظ في المتصفح لا بحساب الطبيب: عند تبديل العيادة في نفس المتصفح نصفّر آخر نسخة وعدّاد السجلات (لئلا يظهر تحذير «الخادم فارغ» زوراً أو تُتخطّى نسخة اليوم) */
+  function syncClinic() { const id = S.me && S.me.code || '', c = cfg(); if (!id) return c; if (c.clinic && c.clinic !== id) setCfg(Object.assign({}, RESET, { clinic: id })); else if (!c.clinic) setCfg({ clinic: id }); return cfg(); }
+  function onLocked(manual) { if (manual) toast(t('e_locked'), 'warning'); else if (cfg().lockedDay !== day()) { setCfg({ lockedDay: day() }); toast(t('ab_locked'), 'warning'); } setCfg({ locked: Date.now() }); abUI(); return false; }
+  /* تحقق من النسخة قبل اعتمادها: JSON صالح، تنسيق التطبيق، أرشيف غير فارغ إن كان الخادم فيه سجلات، وعدّ الصور المفقودة */
+  async function verifyBlob(blob, n) {
+    try {
+      const j = JSON.parse(await blob.text());
+      if (!j || j.app !== 'calm-clinic' || !Array.isArray(j.patients) || !Array.isArray(j.archive)) return { ok: false };
+      if (n > 0 && j.archive.length === 0) return { ok: false };
+      const have = new Set(Object.keys(j.images || {})); let miss = 0;
+      for (const r of j.patients.concat(j.archive)) for (const i of r.images || []) if (!have.has(i.id)) miss++;
+      return { ok: true, n: j.archive.length, miss: Math.max(miss, +j.missingImages || 0), limit: +j.restoreLimit || 0, big: !!(+j.restoreLimit && blob.size > j.restoreLimit * 0.9) };
+    } catch (e) { return { ok: false }; }
+  }
 
   const isDoctor = () => !!(S.token && S.me && S.me.role === 'doctor');
   async function prune(h) {
@@ -74,18 +93,23 @@ Object.assign(L.en, {
           else if (!manual) { askTap(); return false; }
         } catch (e) { if (!manual) return false; }   // مجلد قديم/غير صالح: يدوياً نكمل بالتنزيل كملف
       }
-      let n; try { n = (await api('GET', '/api/archive?limit=1', undefined, { noUnlock: true })).total; } catch (e) { if (e && e.code === 'locked') { if (manual) toast(t('e_locked'), 'warning'); return false; } throw e; }
-      const c = cfg();
+      let n; try { n = (await api('GET', '/api/archive?limit=1', undefined, { noUnlock: true })).total; } catch (e) { if (e && e.code === 'locked') return onLocked(manual); throw e; }
+      const c = syncClinic();
       if (n === 0 && c.n > 0) { if (c.warned !== day()) { setCfg({ warned: day() }); await appDialog({ msg: t('ab_empty', { n: c.n }), okL: t('dlg_ok') }); } return false; }
-      let blob; try { blob = await api('GET', '/api/backup', undefined, { blob: true, noUnlock: true }); } catch (e) { if (e && e.code === 'locked') return false; throw e; }
+      let blob; try { blob = await api('GET', '/api/backup', undefined, { blob: true, noUnlock: true }); } catch (e) { if (e && e.code === 'locked') return onLocked(manual); throw e; }
       if (!blob || !blob.size) throw new Error('empty');
+      const chk = await verifyBlob(blob, n); if (!chk.ok) throw new Error(t('ab_bad'));
       blob = withUi(blob);
       const name = `clinic_backup_${day()}.json`;
       let fell = false;
-      if (useDir) { try { const fh = await h.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(blob); await w.close(); prune(h); } catch (e) { if (!manual) throw e; useDir = false; fell = true; } }
+      if (useDir) { try { const fh = await h.getFileHandle(name, { create: true }), w = await fh.createWritable(); await w.write(blob); await w.close(); const sv = await fh.getFile(); if (sv.size !== blob.size) throw new Error(t('ab_bad_size')); prune(h); } catch (e) { if (!manual) throw e; useDir = false; fell = true; } }
       if (!useDir) download(blob, name);
       if (fell) toast(t('ab_fell'), 'warning');
-      setCfg({ last: day(), lastTs: Date.now(), n, where: useDir ? 'dir:' + (h && h.name || '') : 'dl' }); toast(t('ab_done'), 'success'); abUI(); return true;
+      setCfg({ last: day(), lastTs: Date.now(), n: chk.n, miss: chk.miss, big: chk.big ? 1 : 0, locked: 0, where: useDir ? 'dir:' + (h && h.name || '') : 'dl' });
+      if (chk.miss > 0) toast(t('ab_miss', { m: chk.miss }), 'warning');
+      if (chk.big) toast(t('ab_big', { s: Math.round(blob.size / 1e6), l: Math.round(chk.limit / 1e6) }), 'warning');
+      if (!(chk.miss > 0 || chk.big)) { if (useDir) toast(t('ab_done'), 'success'); else if (!fell) toast(t('ab_dl_sent'), 'info'); }
+      abUI(); return true;
     } catch (e) { if (e && e.code === 'unauthorized') return false; toast(t('ab_fail') + (e && e.message ? ': ' + e.message : ''), 'danger'); return false; }
     finally { busy = false; }
   }
@@ -94,7 +118,7 @@ Object.assign(L.en, {
     document.addEventListener('click', () => { waiting = false; runBackup(true); }, { once: true, capture: true });
   }
   async function tick(force) {
-    if (!isDoctor()) return; const c = cfg(); if (!c.on || !isDue(c)) return;   // لم يحن موعد النسخة (أو أُخذت منذ آخر موعد)
+    if (!isDoctor()) return; const c = syncClinic(); if (!c.on || !isDue(c)) return;   // لم يحن موعد النسخة (أو أُخذت منذ آخر موعد)
     if (!force && Date.now() < nextTry) return;                 // إعادة المحاولة كل 10 دقائق عند الفشل
     if (ticking) return; ticking = true;
     try {
@@ -106,12 +130,14 @@ Object.assign(L.en, {
     } finally { ticking = false; }
   }
   async function abUI() {
-    const b = $('#abBox'); if (!b) return; const c = cfg(), h = canDir() ? await hGet() : null;
+    const b = $('#abBox'); if (!b) return; const c = isDoctor() ? syncClinic() : cfg(), h = canDir() ? await hGet() : null;
     b.querySelector('#abToggle').textContent = (c.on ? '✅ ' : '⏸️ ') + t(c.on ? 'ab_on' : 'ab_off');
     const pk = b.querySelector('#abPick'); pk.style.display = canDir() ? '' : 'none';
     const ti = b.querySelector('#abTime'); if (ti && document.activeElement !== ti) ti.value = TIME.test(c.time || '') ? c.time : '';
     const lt = lastTs(c), where = c.where && c.where.startsWith('dir:') ? t('ab_where_dir', { f: c.where.slice(4) }) : t('ab_where_dl'), nx = nextDue(c);
-    const note = b.querySelector('#abNote'); note.textContent = lt ? t('ab_last_note', { d: fmt(lt), n: c.n >= 0 ? c.n : '؟', w: c.where ? where : '' }).replace(/ — $/, '') : t('ab_none_note'); note.style.color = lt ? 'var(--accent-mint,#3FA66B)' : 'var(--danger-soft,#D6455D)';
+    const note = b.querySelector('#abNote'), lockedNow = c.locked && c.locked > lt, warn = lt && (c.where === 'dl' || c.miss > 0 || c.big) || lockedNow; note.style.whiteSpace = 'pre-line';
+    note.textContent = (lt ? t('ab_last_note', { d: fmt(lt), n: c.n >= 0 ? c.n : '؟', w: c.where ? where : '' }).replace(/ — $/, '') : t('ab_none_note')) + (lt && c.where === 'dl' ? '\n' + t('ab_dl_warn') : '') + (lt && c.miss > 0 ? '\n' + t('ab_miss_note', { m: c.miss }) : '') + (lt && c.big ? '\n' + t('ab_big_note') : '') + (lockedNow ? '\n' + t('ab_locked_note') : '');
+    note.style.color = !lt ? 'var(--danger-soft,#D6455D)' : warn ? 'var(--accent-amber,#D98E1F)' : 'var(--accent-mint,#3FA66B)';
     b.querySelector('#abStat').textContent = `${c.on ? t('ab_next', { d: TIME.test(c.time || '') ? fmt(nx) : t('ab_next_open', { d: ymd(nx) }) }) + ' · ' : ''}${t('ab_time')}: ${TIME.test(c.time || '') ? c.time : t('ab_time_open')} · ${t('ab_folder')}: ${h ? h.name : t('ab_dl')}`;
   }
   window.abUI = abUI;
