@@ -64,7 +64,7 @@ function labItems() {
 /* مراحل حالات المختبر المفتوحة لهذا المريض داخل المعاينة: يغيّر الطبيب المرحلة من هنا دون الذهاب إلى تبويب المختبر */
 function labCasesHTML(a) {
   if (!a || !Lab.data) return '';
-  const cs = Lab.data.cases.filter(c => !c.doneAt && c.name === a.name && (c.birthYear || 0) === (a.birthYear || 0)); if (!cs.length) return '';
+  const cs = Lab.data.cases.filter(c => !c.doneAt && nameEq(c.name, a.name) && (c.birthYear || 0) === (a.birthYear || 0)); if (!cs.length) return '';
   return `<div class="lab-mine"><div class="lab-mine-h">🦷 ${esc(t('lab_mine_t'))}</div>${cs.map(c => {
     const st = c.stages || [], dn = st.filter(x => x.at).length, cur = st.findIndex(x => !x.at);
     return `<div class="lab-mc"><div class="lab-mc-h"><b>${esc(treatLabel(c.treatment))}</b>${c.teeth && c.teeth.length ? `<span class="lab-th">${esc(t('lab_teeth'))}: ${esc(c.teeth.join(' '))}</span>` : ''}${c.labId ? `<span class="lab-th">${esc(labName(c.labId))}</span>` : ''}</div>

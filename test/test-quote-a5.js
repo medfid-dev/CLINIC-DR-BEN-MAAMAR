@@ -11,7 +11,8 @@ ok(/@page\{size:\$\{Q_A5\.w\}mm \$\{Q_A5\.h\}mm;margin:\$\{Q_A5\.m\}mm\}/.test(q
 ok(/\$\('#qPageSt'\)/.test(q) && /s2\.remove\(\)/.test(q), 'يُزال تنسيق الصفحة بعد الطباعة فلا يؤثر على طباعات أخرى (الوصفة وغيرها)');
 const cw = css.match(/#quotePrint\{box-sizing:border-box;width:(\d+)mm/); ok(!!cw, 'عرض الفاتورة في CSS محدد بالمليمتر');
 ok(+cw[1] === w - 2 * mg, `عرض الفاتورة (${cw[1]}مم) = عرض A5 − الهوامش (${w - 2 * mg}مم): JS وCSS متطابقان`);
-ok(/f >= 0\.8/.test(q), 'التصغير التلقائي لا ينزل عن 80% (قابلية القراءة)');
+ok(/f >= 0\.82/.test(q) && !/style\.zoom *= *f/.test(q), 'التصغير التلقائي عبر --f (خط وهوامش فقط) ولا ينزل عن 82%، بدون zoom الذي كان يضيّق العرض');
+ok(/--b:min\(calc\(100vw \/ 132\), calc\(100vh \/ 194\)\)/.test(css), 'وحدة الطباعة تُحسب من مقاس الصفحة الفعلي فتملأ أي ورق (عمودي/أفقي)');
 ok(/body\.print-quote #quotePrint\{display:block!important;padding:0\}/.test(css), 'لا هامش مزدوج (padding صفر لأن @page يتولى الهامش)');
 ok(/#quotePrint \.qtable tr\{break-inside:avoid\}/.test(css) && /table-header-group/.test(css), 'صفوف الجدول لا تنقطع بين صفحتين وترويسته تتكرر');
 console.log(`\nنجحت كل الاختبارات: ${n}`);

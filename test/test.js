@@ -203,6 +203,10 @@ const pat = (n, o) => ({ name: n, birthYear: 1990, gender: 'ذكر', reason: 'ق
       const mk = async () => { const q = await J('POST', '/api/patients', B, pat('مريض مالي', { birthYear: 1985 })); const e = await J('POST', `/api/patients/${q.j.id}/enter`, B); return q.j.id; };
       let id = await mk();
       r = await J('POST', `/api/patients/${id}/finish`, B, { treatment: 'علاج عصب', teeth: ['16'], price: 5000, paid: 2000 }); ok(r.s === 200 && r.j.paid === 2000 && r.j.remaining === 3000, 'زيارة أولى: مستحق 5000 ومدفوع 2000');
+      { const q = await J('POST', '/api/patients', B, pat('أمّ الخَيْر', { birthYear: 1977 })); await J('POST', `/api/patients/${q.j.id}/enter`, B); await J('POST', `/api/patients/${q.j.id}/finish`, B, { treatment: 'قلع', teeth: ['16'], price: 1000, paid: 1000 });
+        const h = await J('GET', '/api/history?name=' + encodeURIComponent('ام الخير') + '&year=1977', B), h2 = await J('GET', '/api/archive?name=' + encodeURIComponent('ام  الخير') + '&year=1977', B);
+        ok(h.s === 200 && JSON.stringify(h.j).includes('قلع'), 'سجل «أم الخير» يظهر عند البحث بـ«ام الخير» (نفس المريض)');
+        const np = await J('POST', '/api/patients', B, pat('ام الخير', { birthYear: 1977 })); const stx = (await J('GET', '/api/state', B)).j, pv = np.s === 201 && stx.patients.find(z => z.id === np.j.id); ok(pv && pv.vc === 1, 'تسجيل «ام الخير» يحمل عدّاد زياراته السابقة (' + (pv && pv.vc) + ')'); }
       r = await J('GET', '/api/account?name=' + encodeURIComponent('مريض مالي') + '&year=1985', B); ok(r.j.balance === 3000 && r.j.due === 5000 && r.j.paid === 2000 && r.j.records.length === 1, 'حساب المريض: المتبقي 3000');
       r = await J('GET', '/api/account?name=x&year=1985', N); ok(r.s === 401 || r.s === 403, 'الحساب للطبيب فقط');
       id = await mk();

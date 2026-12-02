@@ -185,13 +185,22 @@ function cleanTreats(a) { const out = [], seen = new Set(); for (const v of Arra
 function cleanItems(a, names) { const m = new Map(); for (const i of Array.isArray(a) ? a : []) { if (i && typeof i.name === 'string') m.set(i.name.trim().replace(/\s+/g, ' '), Math.max(0, num(i.price) || 0)); } return names.map(n => ({ name: n, price: m.has(n) ? m.get(n) : 0 })); }
 const treatmentsOf = r => Array.isArray(r.treatments) && r.treatments.length ? r.treatments : [r.treatment || 'استشارة'];
 /* حساب المريض: المستحق/المدفوع. سجل قديم بلا مدفوع يُعدّ مسدَّداً */
-const patKey = r => String(r.name).trim().toLowerCase() + '|' + r.birthYear;
 /* توحيد الأسماء للبحث: يتجاهل التشكيل والتطويل وهمزات الألف (أ إ آ ← ا) و(ى ← ي) و(ة ← ه) والأرقام الهندية والمسافات الزائدة والحالة */
 const nameNorm = v => String(v == null ? '' : v).normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640\u0300-\u036f]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).toLowerCase().replace(/\s+/g, ' ').trim();
+/* مفتاح هوية المريض (اسم + سنة الميلاد): الاسم بعد التوحيد، فيُعدّ «أم الخير» و«ام الخير» و«أمّ الخَيْر» نفس المريض */
+const patKey = r => nameNorm(r.name) + '|' + r.birthYear;
+/* ترحيل المفاتيح المخزَّنة بالصيغة القديمة (اسم حرفي) إلى الصيغة الموحَّدة: الوعاء، ملف المريض (حساسية/مزمن)، المواعيد. عند التصادم تُدمج المدخلات */
+const rekey = k => { const i = String(k).lastIndexOf('|'); return i < 0 ? k : nameNorm(k.slice(0, i)) + k.slice(i); };
+function migrateKeys(c) {
+  if (c.wallets && typeof c.wallets === 'object') { const W = {}; for (const [k, w] of Object.entries(c.wallets)) { const n = rekey(k), o = W[n]; if (!o) W[n] = w; else { o.bal = r2((o.bal || 0) + (w.bal || 0)); o.log = (o.log || []).concat(w.log || []).sort((x, y) => (x.t || 0) - (y.t || 0)); } } c.wallets = W; }
+  if (c.profiles && typeof c.profiles === 'object') { const P = {}; for (const [k, v] of Object.entries(c.profiles)) { const n = rekey(k); P[n] = P[n] ? { ...v, ...P[n] } : v; } c.profiles = P; }
+  if (Array.isArray(c.appts)) for (const a of c.appts) if (a && a.name != null) a.k = patKey(a);
+}
 /* عدد الزيارات المنتهية لكل مريض (يظهر في دائرة خضراء بجانب اسمه) */
 const visitCountMap = c => { const m = new Map(); for (const r of c.archive || []) { if (!r.finishedAt) continue; const k = patKey(r); m.set(k, (m.get(k) || 0) + 1); } return m; };
 const dueOf = a => a.price || 0, paidOf = a => a.paid == null ? dueOf(a) : a.paid, remOf = a => Math.max(0, Math.round((dueOf(a) - paidOf(a)) * 100) / 100);
 const r2 = v => Math.round(v * 100) / 100;
+for (const c of Object.values(db.clinics)) migrateKeys(c);
 const ageOf = p => THIS_YEAR() - p.birthYear;
 const regOf = p => ['nurse', 'doctor', 'online'].includes(p.createdBy) ? { regBy: p.createdBy, regName: p.createdBy === 'nurse' ? (p.createdByName || '') : '' } : {};   // من سجّل المريض (يُحفظ مع السجل في الأرشيف)
 function patientView(p) {
@@ -1602,6 +1611,7 @@ async function api(req, res, url) {
     if (b.booking && typeof b.booking === 'object') { try { c.booking = normBooking(b.booking); } catch (e) {} }
     if (b.bookings !== undefined) c.bookings = (Array.isArray(b.bookings) ? b.bookings : []).slice(0, 1000).filter(x => x && cleanDate(x.date) && /^([01]\d|2[0-3]):[0-5]\d$/.test(String(x.time)) && str(x.name, 80)).map(x => ({ id: /^[a-f0-9]{10}$/.test(String(x.id)) ? x.id : rid(5), name: str(x.name, 80), phone: str(x.phone, 25), date: x.date, time: x.time, note: str(x.note, 200), ...(+x.birthYear >= 1900 ? { birthYear: +x.birthYear, gender: x.gender === 'أنثى' ? 'أنثى' : 'ذكر', reason: str(x.reason, 60) } : {}), status: ['pending', 'ok', 'no'].includes(x.status) ? x.status : 'pending', createdAt: +x.createdAt || now() }));
     if (b.appts !== undefined) c.appts = (Array.isArray(b.appts) ? b.appts : []).slice(0, 2000).filter(x => x && PLAN_ID.test(String(x.id)) && PLAN_ID.test(String(x.plan)) && typeof x.k === 'string' && x.k.length <= 120 && cleanDate(x.date)).map(x => ({ id: x.id, plan: x.plan, k: x.k, name: str(x.name, 80), birthYear: parseInt(x.birthYear) || 0, phone: str(x.phone, 25), tooth: str(x.tooth, 20), treatment: str(x.treatment, 40), date: x.date, ...(x.solo ? { solo: 1 } : {}) }));
+    migrateKeys(c);   // نسخة احتياطية قديمة قد تحمل مفاتيح بالصيغة القديمة
     /* المختبر: الإعدادات ثم الحالات (تُنظَّف بنفس قواعد الإنشاء) */
     if (b.lab && typeof b.lab === 'object') { c.lab = { labs: [], stages: {}, def: LAB_DEF.slice(), cases: [] }; labSaveCfg(c, b.lab);
       c.lab.cases = (Array.isArray(b.lab.cases) ? b.lab.cases : []).slice(0, 5000).filter(x => x && PLAN_ID.test(String(x.id)) && typeof x.treatment === 'string').map(x => { const L = c.lab, lb = L.labs.find(z => z.id === x.labId), tr = str(x.treatment, 40); return { id: x.id, patientId: str(x.patientId, 40), name: str(x.name, 80), birthYear: parseInt(x.birthYear) || 0, gender: str(x.gender, 4), phone: str(x.phone, 25), treatment: tr, teeth: cleanTeeth(x.teeth).sort(), labId: lb ? lb.id : '', labName: lb ? lb.name : str(x.labName, 80), doctor: str(x.doctor, 80), createdAt: +x.createdAt || now(), due: /^\d{4}-\d{2}-\d{2}$/.test(String(x.due)) ? x.due : '', note: str(x.note, 500), doneAt: +x.doneAt || null, stages: (Array.isArray(x.stages) ? x.stages : []).slice(0, 14).map(z => ({ n: str(z && z.n, 40), at: +(z && z.at) || null })).filter(z => z.n) }; }); }

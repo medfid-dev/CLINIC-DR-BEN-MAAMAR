@@ -2,7 +2,7 @@
    مخطط أسنان يشبه الأسنان الحقيقية (تاج + جذور)، يُحدَّد السن ثم تُختار علاجاته من قائمة «الحصص والأسعار»،
    فتُحسب الكلفة الإجمالية فوراً (سعر كل سن حسب نوعه إن وُجدت أسعار حسب نوع السن). لا يُحفظ شيء في الأرشيف.
    يعتمد على app.js (t, L, S, $, $$, esc, money, treatList, treatLabel, priceFor, flatOf, defSessions, colOf, TEETH, ymd, ACT, toast, DENT). */
-const Q = { set: 'adult', sel: new Map(), flat: new Set(), act: new Set(), disc: 0, dtype: 'amt', inst: false, down: 0, mon: 0, n: 3, gap: 30, name: '' };
+const Q = { set: 'adult', sel: new Map(), flat: new Set(), act: new Set(), disc: 0, dtype: 'amt', inst: false, down: 0, mon: 0, n: 3, gap: 30, name: '', doc: 'est', fin: { no: '', date: '', birth: '', pn: '', insured: '', payer: '', method: 'cash', paid: '', notes: '', chart: false, size: 'A5' } };
 
 Object.assign(L.ar, { q_paid_today: 'المدفوع اليوم (غير المقسَّط + الدفعة الأولى)', q_remaining: 'المتبقي بعد اليوم (الأقساط)',
   tab_quote_s: 'التسعير', q_title: '🧾 فاتورة تقدير الكلفة', q_hint: 'اضغط على سن أو عدة أسنان معاً ثم اختر العلاج لتطبيقه عليها كلها؛ تُحسب الكلفة من قائمة الأسعار.',
@@ -20,6 +20,22 @@ Object.assign(L.en, { q_paid_today: 'Paid today (non-installment + down payment)
   q_pct: '%', q_amt: 'Amount', q_disc_amt: 'Discount value', q_inst: 'Pay in installments', q_linst: 'Installable', q_now: 'Paid in full today (non-installment treatments)', q_noinst: 'None of the selected treatments can be split: paid in full today', q_instpart: 'Installable part', q_down: 'Down payment (today)', q_n: 'Number of installments', q_half: '½ Half', q_mon: 'Monthly installment (amount)', q_auto: 'Calculated automatically', q_gap: 'Every (days)', q_sched: 'Installment schedule', q_first: 'Down payment', q_k: 'Installment {k}', q_date: 'Date', q_each: '{n} installments', q_jaw_up: 'Upper jaw', q_jaw_lo: 'Lower jaw', q_right: 'Right', q_left: 'Left', q_remain: 'Left to split',
   q_perm: 'Permanent', q_prim: 'Primary', q_count: 'Qty', q_teeth_total: 'Teeth selected', q_sel_n: 'Selected: {n}', q_sel_up: 'All upper', q_sel_lo: 'All lower', q_sel_all: 'All', q_sel_none: 'Clear selection', q_pick_multi: 'Selected teeth ({n}): {list} — pick a treatment to apply to all of them:', q_multi_hint: 'Select several teeth together, then add one treatment to all of them.', q_teeth_n: 'teeth', q_date: 'Date', q_patient: 'Patient'
 });
+
+/* ---- نصوص الفاتورة النهائية (للتعويضات) ---- */
+Object.assign(L.ar, { q_doc_est: 'تقدير', q_doc_fin: 'فاتورة نهائية', q_title_fin: '🧾 فاتورة نهائية (للتعويضات)', q_print_fin: '🖨️ طباعة الفاتورة النهائية',
+  q_fin_title: 'فاتورة', q_fin_h: 'بيانات الفاتورة النهائية', q_fin_hint: 'تُطبع كفاتورة مسدَّدة برقم وتاريخ، يقدّمها المريض للجهة المعوِّضة. اكتب اسم المريض في الأعلى.',
+  q_fin_no: 'رقم الفاتورة', q_fin_date: 'تاريخ الفاتورة', q_fin_birth: 'تاريخ / سنة ميلاد المريض', q_fin_pn: 'رقم الضمان الاجتماعي / التأمين', q_fin_insured: 'اسم المؤمَّن له (إن اختلف عن المريض)', q_fin_payer: 'جهة التعويض', q_fin_payer_ph: 'مثال: CNAS · CASNOS · تعاونية',
+  q_fin_method: 'طريقة الدفع', q_pm_cash: 'نقداً', q_pm_card: 'بطاقة بنكية', q_pm_cheque: 'شيك', q_pm_transfer: 'تحويل', q_fin_paid: 'المبلغ المدفوع', q_fin_all: 'كامل المبلغ', q_fin_rem: 'المتبقي',
+  q_fin_chart: 'إظهار مخطط الأسنان في الفاتورة', q_fin_size: 'حجم الورق', q_fin_notes: 'ملاحظات', q_fin_cfg: 'بيانات العيادة على الفاتورة (تُحفظ على هذا الجهاز)', q_fin_phone: 'الهاتف', q_fin_addr: 'العنوان', q_fin_reg: 'السجل التجاري / التعريف الجبائي', q_fin_foot: 'نص أسفل الفاتورة',
+  q_fin_sign: 'ختم وتوقيع الطبيب', q_fin_paid_stamp: 'مدفوعة', q_fin_partial: 'مدفوعة جزئياً', q_fin_paid_l: 'المدفوع', q_fin_by: 'طريقة الدفع', q_fin_rem_l: 'المتبقي',
+  q_fin_footer_d: 'فاتورة نهائية مسدَّدة، تُسلَّم للمريض لتقديمها للجهة المعوِّضة.', q_fin_need_name: 'اكتب اسم المريض أولاً لإصدار الفاتورة النهائية', q_fin_insured_l: 'المؤمَّن له', q_fin_pn_l: 'رقم الضمان', q_fin_payer_l: 'جهة التعويض', q_fin_birth_l: 'الميلاد' });
+Object.assign(L.en, { q_doc_est: 'Estimate', q_doc_fin: 'Final invoice', q_title_fin: '🧾 Final invoice (for reimbursement)', q_print_fin: '🖨️ Print final invoice',
+  q_fin_title: 'Invoice', q_fin_h: 'Final invoice details', q_fin_hint: 'Prints as a paid invoice with a number and date, for the patient to submit for reimbursement. Enter the patient name above.',
+  q_fin_no: 'Invoice no.', q_fin_date: 'Invoice date', q_fin_birth: 'Patient birth date / year', q_fin_pn: 'Social security / insurance no.', q_fin_insured: 'Policyholder name (if different)', q_fin_payer: 'Reimbursing body', q_fin_payer_ph: 'e.g. CNAS · CASNOS · mutual fund',
+  q_fin_method: 'Payment method', q_pm_cash: 'Cash', q_pm_card: 'Card', q_pm_cheque: 'Cheque', q_pm_transfer: 'Transfer', q_fin_paid: 'Amount paid', q_fin_all: 'Full amount', q_fin_rem: 'Remaining',
+  q_fin_chart: 'Show tooth chart on the invoice', q_fin_size: 'Paper size', q_fin_notes: 'Notes', q_fin_cfg: 'Clinic details on the invoice (saved on this device)', q_fin_phone: 'Phone', q_fin_addr: 'Address', q_fin_reg: 'Business reg. / tax ID', q_fin_foot: 'Invoice footer text',
+  q_fin_sign: 'Doctor stamp & signature', q_fin_paid_stamp: 'PAID', q_fin_partial: 'PART PAID', q_fin_paid_l: 'Paid', q_fin_by: 'Payment method', q_fin_rem_l: 'Remaining',
+  q_fin_footer_d: 'Final paid invoice, issued to the patient to submit to the reimbursing body.', q_fin_need_name: 'Enter the patient name first to issue the final invoice', q_fin_insured_l: 'Policyholder', q_fin_pn_l: 'Insurance no.', q_fin_payer_l: 'Reimbursing body', q_fin_birth_l: 'Born' });
 
 /* ---- مخطط القوس (منظر أمامي كابتسامة): الفك العلوي في الأعلى والسفلي أصغر داخله، وكل سن يميل نحو مركز القوس ---- */
 function qKind(n) { const d = n % 10, q = Math.floor(n / 10), prim = q >= 5; return d <= 2 ? (d === 1 ? 'inc' : 'lat') : d === 3 ? 'can' : prim ? 'mol' : d <= 5 ? 'pre' : (d === 8 ? 'wis' : 'mol'); }
@@ -65,6 +81,16 @@ const Q_NOINST = /قلع|عصب|استشارة|extract|root|endo|consult/i, Q_IN
 let qInstOver = {}; try { qInstOver = JSON.parse(localStorage.getItem(Q_INST_KEY) || '{}') || {}; } catch (e) { qInstOver = {}; }
 const qInstOf = tr => typeof qInstOver[tr] === 'boolean' ? qInstOver[tr] : !Q_NOINST.test(tr);
 const r2q = v => Math.round(v * 100) / 100;
+/* ---- الفاتورة النهائية: رقم متسلسل لكل سنة + بيانات العيادة تُحفظ على هذا الجهاز ---- */
+const Q_CFG_KEY = 'qFinCfg';
+let qCfg = {}; try { qCfg = JSON.parse(localStorage.getItem(Q_CFG_KEY) || '{}') || {}; } catch (e) { qCfg = {}; }
+const qCfgSave = () => { try { localStorage.setItem(Q_CFG_KEY, JSON.stringify(qCfg)); } catch (e) {} };
+const qToday = () => typeof localDay === 'function' ? localDay() : new Date().toISOString().slice(0, 10);
+const qNextNo = () => { const y = new Date().getFullYear(); return y + '-' + String((qCfg.seqY === y ? +qCfg.seq || 0 : 0) + 1).padStart(4, '0'); };
+const qTakeNo = () => { const y = new Date().getFullYear(), no = qNextNo(); qCfg.seq = (qCfg.seqY === y ? +qCfg.seq || 0 : 0) + 1; qCfg.seqY = y; qCfgSave(); return no; };
+const qHead = () => { const T = typeof rxTpl === 'function' ? rxTpl() : {}, me = S.me || {}; return { logo: T.logo || '', clinic: T.clinic || me.clinicName || '', doctor: T.doctor || (me.role === 'doctor' && me.name ? t('hero_doc', { n: me.name }) : ''), spec: T.spec || '', phone: qCfg.phone != null ? qCfg.phone : (T.phone || ''), address: qCfg.address != null ? qCfg.address : (T.address || ''), reg: qCfg.reg || '', footer: qCfg.footer != null ? qCfg.footer : t('q_fin_footer_d') }; };
+const qFinPaid = net => { const p = Q.fin.paid; return p === '' || p == null ? net : r2q(Math.min(net, Math.max(0, +p || 0))); };
+
 /* ---- الحساب ---- */
 const qFlatTr = tr => flatOf(tr);
 function qUnit(tr, n) { const p = priceFor(tr, n ? [String(n)] : []); return p.total === '' ? null : +p.total || 0; }
@@ -85,7 +111,7 @@ const qDiscAmt = tot => { const v = Math.max(0, +Q.disc || 0); return Math.round
 const qNet = tot => Math.max(0, Math.round((tot - qDiscAmt(tot)) * 100) / 100);
 /* جدول التقسيط: دفعة أولى اليوم ثم أقساط متساوية كل N يوماً (الفارق في القسط الأخير) */
 function qSchedule() {
-  if (!Q.inst) return null;
+  if (!Q.inst || Q.doc === 'fin') return null;
   const ls = qLines(), tot = qTotal(ls), net = qNet(tot), instSub = qTotal(ls.filter(l => l.inst)), instNet = tot > 0 ? Math.min(net, r2q(net * instSub / tot)) : 0, now = r2q(net - instNet);   // الخصم يُوزَّع بالتناسب على الجزء المقسَّط وغيره
   const down = Math.min(Math.max(0, +Q.down || 0), instNet), rem = r2q(instNet - down), mon = Math.max(0, +Q.mon || 0), n = mon > 0 ? Math.min(60, Math.max(1, Math.ceil(rem / mon - 1e-9))) : Math.min(60, Math.max(1, Math.round(+Q.n) || 1)), gap = Math.min(365, Math.max(1, Math.round(+Q.gap) || 30));
   const base = mon > 0 && n < 60 ? mon : Math.floor(rem / n), rows = []; let left = rem;
@@ -96,7 +122,7 @@ function qSchedule() {
   return { rows, down, rem, n, gap, instNet, mon };
 }
 const qSchedHTML = () => { const s = qSchedule(); if (!s) return ''; if (s.none) return `<div class="qmuted qempty">${esc(t('q_noinst'))}</div>`; return `<table class="qtable qsched"><thead><tr><th>${esc(t('q_sched'))}</th><th>${esc(t('q_date'))}</th><th class="qnum">${esc(t('q_col_sub'))}</th></tr></thead><tbody>${s.rows.map(r => `<tr><td>${esc(r.label)}</td><td>${esc(ymd(r.at))}</td><td class="qnum">${esc(money(r.amt) || '0')}</td></tr>`).join('')}</tbody><tfoot><tr class="qs-today"><td colspan="2">${esc(t('q_paid_today'))}</td><td class="qnum">${esc(money(r2q(s.rows.filter(r => r.at <= s.rows[0].at + 1e3).reduce((x, r) => x + r.amt, 0))) || '0')}</td></tr><tr class="qs-rem"><td colspan="2">${esc(t('q_remaining'))}</td><td class="qnum">${esc(money(s.rem) || '0')}</td></tr></tfoot></table>`; };
-function qUpdateTotals() { const tot = qTotal(qLines()), net = qNet(tot), d = $('#qDiscAmt'), nt = $('#qNet'), sc = $('#qSched'); if (d) d.textContent = money(qDiscAmt(tot)) || '0'; if (nt) nt.textContent = money(net) || '0'; if (sc) sc.innerHTML = qSchedHTML(); const sh = qSchedule(), ni = $('#qN'); if (sh && ni && ni.readOnly && !sh.none) ni.value = sh.n; }
+function qUpdateTotals() { const tot = qTotal(qLines()), net = qNet(tot), d = $('#qDiscAmt'), nt = $('#qNet'), sc = $('#qSched'); if (d) d.textContent = money(qDiscAmt(tot)) || '0'; if (nt) nt.textContent = money(net) || '0'; if (sc) sc.innerHTML = qSchedHTML(); const sh = qSchedule(), ni = $('#qN'); if (sh && ni && ni.readOnly && !sh.none) ni.value = sh.n; qFinUpdate(); }
 
 /* ---- العرض ---- */
 function qChartHTML(ro) {
@@ -121,27 +147,50 @@ function qPanelHTML() {
     ${gen.length ? `<div class="qpick-h qgen">${esc(t('q_general'))}</div><div class="qchips">${gen.map(tr => chip(tr, Q.flat.has(tr) ? 2 : 0, 'qFlat', null)).join('')}</div>` : ''}</div>`;
 }
 function qInvoiceHTML() {
-  const ls = qLines(), tot = qTotal(ls);
-  const rows = ls.map(l => `<tr><td><b>${esc(treatLabel(l.tr))}</b>${defSessions(l.tr) > 1 ? ` <small class="qmuted">(${defSessions(l.tr)} ${esc(t('q_sess'))})</small>` : ''}${l.noPrice ? `<div class="qwarn">⚠ ${esc(t('q_noprice'))}</div>` : ''}</td><td>${l.teeth.length ? l.teeth.map(z => `<span class="qtag">${z.n}${z.u != null && l.teeth.some(y => y.u !== z.u) ? ` <small>${esc(money(z.u))}</small>` : ''}</span>`).join('') : '—'}</td><td class="qnum" data-l="${esc(t('q_count'))}">${l.teeth.length || ''}</td>${Q.inst ? `<td class="qnum" data-l="💳 ${esc(t('q_linst'))}"><input type="checkbox" data-act="qLineInst" data-tr="${esc(l.tr)}" ${l.inst ? 'checked' : ''} aria-label="${esc(t('q_linst'))}"></td>` : ''}<td class="qnum" data-l="${esc(t('q_col_sub'))}">${esc(money(l.sub) || '0')}</td></tr>`).join('');
-  return ls.length ? `<table class="qtable"><thead><tr><th>${esc(t('q_col_tr'))}</th><th>${esc(t('q_col_teeth'))}</th><th class="qnum">${esc(t('q_count'))}</th>${Q.inst ? `<th class="qnum">💳 ${esc(t('q_linst'))}</th>` : ''}<th class="qnum">${esc(t('q_col_sub'))}</th></tr></thead><tbody>${rows}</tbody></table>
+  const ls = qLines(), tot = qTotal(ls), qi = Q.inst && Q.doc !== 'fin';
+  const rows = ls.map(l => `<tr><td><b>${esc(treatLabel(l.tr))}</b>${defSessions(l.tr) > 1 ? ` <small class="qmuted">(${defSessions(l.tr)} ${esc(t('q_sess'))})</small>` : ''}${l.noPrice ? `<div class="qwarn">⚠ ${esc(t('q_noprice'))}</div>` : ''}</td><td>${l.teeth.length ? l.teeth.map(z => `<span class="qtag">${z.n}${z.u != null && l.teeth.some(y => y.u !== z.u) ? ` <small>${esc(money(z.u))}</small>` : ''}</span>`).join('') : '—'}</td><td class="qnum" data-l="${esc(t('q_count'))}">${l.teeth.length || ''}</td>${qi ? `<td class="qnum" data-l="💳 ${esc(t('q_linst'))}"><input type="checkbox" data-act="qLineInst" data-tr="${esc(l.tr)}" ${l.inst ? 'checked' : ''} aria-label="${esc(t('q_linst'))}"></td>` : ''}<td class="qnum" data-l="${esc(t('q_col_sub'))}">${esc(money(l.sub) || '0')}</td></tr>`).join('');
+  return ls.length ? `<table class="qtable"><thead><tr><th>${esc(t('q_col_tr'))}</th><th>${esc(t('q_col_teeth'))}</th><th class="qnum">${esc(t('q_count'))}</th>${qi ? `<th class="qnum">💳 ${esc(t('q_linst'))}</th>` : ''}<th class="qnum">${esc(t('q_col_sub'))}</th></tr></thead><tbody>${rows}</tbody></table>
     <div class="qcount"><span>${esc(t('q_teeth_total'))}</span><b>${qTeethCount()}</b></div>
     <div class="qtotals"><div class="qtot"><span>${esc(t('q_total'))}</span><b id="qTot">${esc(money(tot) || '0')}</b></div>
       <div class="qdisc"><span>${esc(t('q_disc'))}</span><div class="qdisc-in"><input type="number" min="0" step="any" inputmode="decimal" id="qDisc" value="${Q.disc || ''}" placeholder="0"><div class="teeth-switch"><button type="button" data-act="qDType" data-v="amt" class="${Q.dtype === 'amt' ? 'on' : ''}">${esc(t('q_amt'))}</button><button type="button" data-act="qDType" data-v="pct" class="${Q.dtype === 'pct' ? 'on' : ''}">${esc(t('q_pct'))}</button></div></div></div>
       ${Q.disc ? `<div class="qdisc qsub"><span>${esc(t('q_disc_amt'))}</span><b id="qDiscAmt">${esc(money(qDiscAmt(tot)) || '0')}</b></div>` : ''}
       <div class="qtot qnet"><span>${esc(t('q_net'))}</span><b id="qNet">${esc(money(qNet(tot)) || '0')}</b></div>
-      <label class="qinst-on"><input type="checkbox" data-act="qInst" ${Q.inst ? 'checked' : ''}><span>💳 ${esc(t('q_inst'))}</span></label>
-      ${Q.inst ? `<div class="qinst"><label><span>${esc(t('q_down'))}</span><div class="qdown-in"><input type="number" min="0" step="any" inputmode="decimal" id="qDown" value="${Q.down || ''}" placeholder="0"><button type="button" class="qhalf" data-act="qHalf">${esc(t('q_half'))}</button></div></label><label><span>${esc(t('q_mon'))}</span><input type="number" min="0" step="any" inputmode="decimal" id="qMon" value="${Q.mon || ''}" placeholder="0"></label><label><span>${esc(t('q_n'))}${Q.mon > 0 ? ` <small class="qmuted">(${esc(t('q_auto'))})</small>` : ''}</span><input type="number" min="1" max="60" step="1" inputmode="numeric" id="qN" value="${Q.n}"${Q.mon > 0 ? ' readonly' : ''}></label><label><span>${esc(t('q_gap'))}</span><input type="number" min="1" max="365" step="1" inputmode="numeric" id="qGap" value="${Q.gap}"></label></div><div id="qSched">${qSchedHTML()}</div>` : ''}</div>` : `<div class="qmuted qempty">${esc(t('q_empty'))}</div>`;
+      ${Q.doc === 'fin' ? '' : `<label class="qinst-on"><input type="checkbox" data-act="qInst" ${Q.inst ? 'checked' : ''}><span>💳 ${esc(t('q_inst'))}</span></label>`}
+      ${qi ? `<div class="qinst"><label><span>${esc(t('q_down'))}</span><div class="qdown-in"><input type="number" min="0" step="any" inputmode="decimal" id="qDown" value="${Q.down || ''}" placeholder="0"><button type="button" class="qhalf" data-act="qHalf">${esc(t('q_half'))}</button></div></label><label><span>${esc(t('q_mon'))}</span><input type="number" min="0" step="any" inputmode="decimal" id="qMon" value="${Q.mon || ''}" placeholder="0"></label><label><span>${esc(t('q_n'))}${Q.mon > 0 ? ` <small class="qmuted">(${esc(t('q_auto'))})</small>` : ''}</span><input type="number" min="1" max="60" step="1" inputmode="numeric" id="qN" value="${Q.n}"${Q.mon > 0 ? ' readonly' : ''}></label><label><span>${esc(t('q_gap'))}</span><input type="number" min="1" max="365" step="1" inputmode="numeric" id="qGap" value="${Q.gap}"></label></div><div id="qSched">${qSchedHTML()}</div>` : ''}</div>` : `<div class="qmuted qempty">${esc(t('q_empty'))}</div>`;
+}
+function qFinHTML() {
+  if (Q.doc !== 'fin') return '';
+  const F = Q.fin, H = qHead(), net = qNet(qTotal(qLines())), tx = (k, lbl, ph, ml, mode) => `<label class="qf-f"><span>${esc(lbl)}</span><input type="text" data-qf="${k}" value="${esc(F[k])}" placeholder="${esc(ph || '')}" maxlength="${ml || 80}" autocomplete="off"${mode ? ` inputmode="${mode}"` : ''}></label>`;
+  const cf = (k, lbl, ml) => `<label class="qf-f"><span>${esc(lbl)}</span><input type="text" data-qc="${k}" value="${esc(H[k])}" maxlength="${ml || 120}" autocomplete="off"></label>`;
+  return `<div class="qfin"><h5>${esc(t('q_fin_h'))}</h5><div class="hint">${esc(t('q_fin_hint'))}</div>
+    <div class="qf-grid">${tx('no', t('q_fin_no'), qNextNo(), 30)}<label class="qf-f"><span>${esc(t('q_fin_date'))}</span><input type="date" data-qf="date" value="${esc(F.date || qToday())}"></label>${tx('birth', t('q_fin_birth'), '', 12)}${tx('pn', t('q_fin_pn'), '', 40)}${tx('insured', t('q_fin_insured'), '', 80)}${tx('payer', t('q_fin_payer'), t('q_fin_payer_ph'), 80)}</div>
+    <div class="qf-grid qf-pay"><label class="qf-f"><span>${esc(t('q_fin_method'))}</span><select data-qf="method">${['cash', 'card', 'cheque', 'transfer'].map(m => `<option value="${m}"${F.method === m ? ' selected' : ''}>${esc(t('q_pm_' + m))}</option>`).join('')}</select></label>
+      <label class="qf-f"><span>${esc(t('q_fin_paid'))}</span><div class="qf-paid"><input type="number" min="0" step="any" inputmode="decimal" id="qfPaid" data-qf="paid" value="${esc(F.paid)}" placeholder="${esc(money(net) || '0')}"><button type="button" class="qhalf" data-act="qFinAll">${esc(t('q_fin_all'))}</button></div></label>
+      <div class="qf-f"><span>${esc(t('q_fin_rem'))}</span><b class="qf-rem" id="qfRem">${esc(money(r2q(net - qFinPaid(net))) || '0')}</b></div></div>
+    <label class="qf-f"><span>${esc(t('q_fin_notes'))}</span><textarea data-qf="notes" rows="2" maxlength="300">${esc(F.notes)}</textarea></label>
+    <div class="qf-opts"><label class="qinst-on"><input type="checkbox" data-act="qFinChart" ${F.chart ? 'checked' : ''}><span>${esc(t('q_fin_chart'))}</span></label><div class="qf-size"><span>${esc(t('q_fin_size'))}</span><div class="teeth-switch"><button type="button" data-act="qFinSize" data-v="A5" class="${F.size !== 'A4' ? 'on' : ''}">A5</button><button type="button" data-act="qFinSize" data-v="A4" class="${F.size === 'A4' ? 'on' : ''}">A4</button></div></div></div>
+    <details class="qf-cfg"><summary>${esc(t('q_fin_cfg'))}</summary><div class="qf-grid">${cf('phone', t('q_fin_phone'), 60)}${cf('address', t('q_fin_addr'), 160)}${cf('reg', t('q_fin_reg'), 120)}<label class="qf-f"><span>${esc(t('q_fin_foot'))}</span><textarea data-qc="footer" rows="2" maxlength="240">${esc(H.footer)}</textarea></label></div></details></div>`;
+}
+function qFinUpdate() { if (Q.doc !== 'fin') return; const net = qNet(qTotal(qLines())), r = $('#qfRem'), p = $('#qfPaid'); if (r) r.textContent = money(r2q(net - qFinPaid(net))) || '0'; if (p && Q.fin.paid === '') p.placeholder = money(net) || '0'; }
+/* عنوان القسم وزر الطباعة ومبدّل (تقدير / فاتورة نهائية) */
+function qDocUI() {
+  const fin = Q.doc === 'fin', sw = $('#qDocSw'), ti = $('.q-title', $('#quoteArea')), pb = $('#qPrintBtn');
+  if (sw) sw.innerHTML = `<button type="button" data-act="qDoc" data-v="est" class="${fin ? '' : 'on'}">${esc(t('q_doc_est'))}</button><button type="button" data-act="qDoc" data-v="fin" class="${fin ? 'on' : ''}">${esc(t('q_doc_fin'))}</button>`;
+  if (ti) ti.textContent = t(fin ? 'q_title_fin' : 'q_title');
+  if (pb) pb.textContent = t(fin ? 'q_print_fin' : 'q_print');
 }
 function qRender() {
   const box = $('#quoteArea'); if (!box) return;
   if (!box.dataset.init) {
     box.dataset.init = '1';
     box.innerHTML = `<h4 class="q-title">${esc(t('q_title'))}</h4><div class="hint">${esc(t('q_hint'))}</div>
-      <div class="q-top"><input type="text" id="qName" maxlength="80" placeholder="${esc(t('q_name_ph'))}" value="${esc(Q.name)}"><div class="teeth-switch" id="qSwitch"></div></div>
-      <div id="qChart"></div><div id="qPanel"></div><div id="qInv"></div>
-      <div class="q-actions"><button type="button" class="btn-primary" data-act="qPrint">${esc(t('q_print'))}</button><button type="button" class="btn-action btn-red" data-act="qClear">${esc(t('q_clear'))}</button></div>`;
+      <div class="q-top"><input type="text" id="qName" maxlength="80" placeholder="${esc(t('q_name_ph'))}" value="${esc(Q.name)}"><div class="teeth-switch" id="qDocSw"></div><div class="teeth-switch" id="qSwitch"></div></div>
+      <div id="qChart"></div><div id="qPanel"></div><div id="qInv"></div><div id="qFin"></div>
+      <div class="q-actions"><button type="button" class="btn-primary" id="qPrintBtn" data-act="qPrint">${esc(t('q_print'))}</button><button type="button" class="btn-action btn-red" data-act="qClear">${esc(t('q_clear'))}</button></div>`;
     box.addEventListener('input', e => {
-      if (e.target.id === 'qName') Q.name = e.target.value;
+      if (e.target.dataset.qf) { Q.fin[e.target.dataset.qf] = e.target.value; if (e.target.dataset.qf === 'paid') qFinUpdate(); }
+      else if (e.target.dataset.qc) { qCfg[e.target.dataset.qc] = e.target.value; qCfgSave(); }
+      else if (e.target.id === 'qName') Q.name = e.target.value;
       else if (e.target.id === 'qDisc') { Q.disc = Math.max(0, +e.target.value || 0); if (!!Q.disc !== !!$('#qDiscAmt')) { qRender(); const i = $('#qDisc'); if (i) { i.focus(); try { const l = i.value.length; i.type = 'text'; i.setSelectionRange(l, l); i.type = 'number'; } catch (e) {} } } else qUpdateTotals(); }
       else if (e.target.id === 'qDown') { Q.down = Math.max(0, +e.target.value || 0); qUpdateTotals(); }
       else if (e.target.id === 'qMon') { Q.mon = Math.max(0, +e.target.value || 0); const had = $('#qN') && $('#qN').readOnly; if (had !== (Q.mon > 0)) { qRender(); const i = $('#qMon'); if (i) { i.focus(); try { const l = i.value.length; i.type = 'text'; i.setSelectionRange(l, l); i.type = 'number'; } catch (x) {} } } else qUpdateTotals(); }
@@ -150,29 +199,60 @@ function qRender() {
     });
   }
   $('#qSwitch').innerHTML = `<button type="button" data-act="qSet" data-v="adult" class="${Q.set === 'adult' ? 'on' : ''}">${esc(t('q_perm'))}</button><button type="button" data-act="qSet" data-v="child" class="${Q.set === 'child' ? 'on' : ''}">${esc(t('q_prim'))}</button>`;
-  $('#qChart').innerHTML = qChartHTML(false); $('#qPanel').innerHTML = qPanelHTML(); $('#qInv').innerHTML = qInvoiceHTML();
+  $('#qChart').innerHTML = qChartHTML(false); $('#qPanel').innerHTML = qPanelHTML(); $('#qInv').innerHTML = qInvoiceHTML(); $('#qFin').innerHTML = qFinHTML(); qDocUI();
 }
 const Q_A5 = { w: 148, h: 210, m: 8 };   // ورقة A5 بالمليمتر + الهامش
-/* إن زاد المحتوى قليلاً عن صفحة A5 نصغّره تناسبياً (حتى 80% فقط حفاظاً على القراءة) ليبقى في ورقة واحدة؛ وما زاد عن ذلك يكمل على صفحة ثانية بحجمه الطبيعي وبسطور غير مقطوعة */
+const Q_PG = () => Q.doc === 'fin' && Q.fin.size === 'A4' ? { w: 210, h: 297, m: 10, n: 'A4' } : { w: Q_A5.w, h: Q_A5.h, m: Q_A5.m, n: 'A5' };   // الفاتورة النهائية: A5 أو A4 (نفس التصميم مكبَّراً)
+/* التصميم مرن (وحدات cqw في CSS) فيملأ عرض الورقة أياً كان مقاسها. هنا نقيس الارتفاع على الشاشة بعرض A5 (132 مم):
+   1) إن زاد المحتوى قليلاً عن صفحة نصغّر الخط والهوامش فقط (حتى 82%) ليبقى في ورقة واحدة — بلا zoom لأنه كان يضيّق العرض أيضاً؛
+   2) إن لم يكفِ: يكمل على صفحة ثانية بالحجم الطبيعي، وجدول الأقساط يبدأ من أعلى الصفحة الثانية بدل أن ينقسم بسطرين أو ثلاثة. */
 function qFitA5(box) {
-  box.style.zoom = ''; const keep = box.style.cssText;
+  box.style.removeProperty('--f'); const keep = box.style.cssText;
   box.style.cssText = 'display:block;position:absolute;visibility:hidden;left:0;top:0';
-  const mm = 96 / 25.4, avail = (Q_A5.h - 2 * Q_A5.m) * mm * 0.97, h = box.scrollHeight;
-  box.style.cssText = keep;
-  const f = avail / h; if (f < 1 && f >= 0.8) box.style.zoom = f.toFixed(3);   // أقل من 80% يصبح الخط غير مقروء: نتركه بحجمه ويكمل على صفحة ثانية
+  const pg = Q_PG(), mm = 96 / 25.4, avail = 132 * (pg.h - 2 * pg.m) / (pg.w - 2 * pg.m) * mm * 0.97, qp = box.querySelector('.qp'), sc = box.querySelector('.qp-sched'), H = () => qp.getBoundingClientRect().height;
+  if (sc) sc.classList.remove('brk');
+  let fit = H() <= avail;
+  for (let f = 0.96; !fit && f >= 0.82; f -= 0.02) { box.style.setProperty('--f', f.toFixed(2)); fit = H() <= avail; }
+  if (!fit) {
+    box.style.removeProperty('--f');
+    if (sc) { const r = sc.getBoundingClientRect(), top = r.top - qp.getBoundingClientRect().top; if (top + r.height > avail && r.height <= avail && top > 0) sc.classList.add('brk'); }
+  }
+  const f = box.style.getPropertyValue('--f'); box.style.cssText = keep; if (f) box.style.setProperty('--f', f);
+}
+function qSchedBlock() { const h = qSchedHTML(); if (!h) return ''; const me = S.me || {}; return `<div class="qp-sched"><div class="qp-cont">${esc([me.clinicName, t('q_title_print'), Q.name.trim()].filter(Boolean).join(' — '))}</div>${h}</div>`; }
+const qPTable = ls => `<table class="qtable"><thead><tr><th>${esc(t('q_col_tr'))}</th><th>${esc(t('q_col_teeth'))}</th><th class="qnum">${esc(t('q_count'))}</th><th class="qnum">${esc(t('q_col_sub'))}</th></tr></thead><tbody>${ls.map(l => `<tr><td><b>${esc(treatLabel(l.tr))}</b></td><td>${l.teeth.length ? l.teeth.map(z => z.n).join(' · ') : '—'}</td><td class="qnum">${l.teeth.length || ''}</td><td class="qnum">${esc(money(l.sub) || '0')}</td></tr>`).join('')}</tbody></table>`;
+/* الفاتورة النهائية للتعويضات: ترويسة العيادة، رقم وتاريخ، بيانات المريض والمؤمَّن له، البنود، المدفوع والمتبقي، ختم وتوقيع */
+function qPrintFinHTML() {
+  const ls = qLines(), tot = qTotal(ls), disc = qDiscAmt(tot), net = qNet(tot), F = Q.fin, H = qHead(), paid = qFinPaid(net), rem = r2q(net - paid);
+  const dt = ymd(F.date ? Date.parse(F.date + 'T12:00:00') : Date.now()), fld = (l, v) => v && String(v).trim() ? `<span>${esc(l)}: <b>${esc(String(v).trim())}</b></span>` : '';
+  const contact = [H.phone, H.address].filter(x => x && String(x).trim()).map(esc).join(' · ');
+  return `<div class="qp qpf" dir="${settings.lang === 'en' ? 'ltr' : 'rtl'}"><div class="qp-head qpf-head">${H.logo ? `<img class="qpf-logo" src="${esc(H.logo)}" alt="">` : ''}<div class="qpf-hc"><div class="qp-clinic">${esc(H.clinic)}</div>${H.doctor ? `<div>${esc(H.doctor)}${H.spec ? ' — ' + esc(H.spec) : ''}</div>` : ''}${contact ? `<div class="qpf-line">${contact}</div>` : ''}${H.reg && H.reg.trim() ? `<div class="qpf-line">${esc(H.reg)}</div>` : ''}</div></div>
+    <h2>${esc(t('q_fin_title'))}</h2><div class="qp-meta"><span>${esc(t('q_fin_no'))}: <b dir="ltr">${esc(F.no)}</b></span><span>${esc(t('q_date'))}: <b>${esc(dt)}</b></span></div>
+    <div class="qpf-pat">${fld(t('q_patient'), Q.name)}${fld(t('q_fin_birth_l'), F.birth)}${fld(t('q_fin_pn_l'), F.pn)}${fld(t('q_fin_insured_l'), F.insured)}${fld(t('q_fin_payer_l'), F.payer)}</div>
+    ${F.chart ? qChartHTML(true) : ''}
+    ${qPTable(ls)}
+    <div class="qp-tot"><div><span>${esc(t('q_total'))}</span><b>${esc(money(tot) || '0')}</b></div>${disc ? `<div><span>${esc(t('q_disc'))}${Q.dtype === 'pct' ? ` (${Q.disc}%)` : ''}</span><b>${esc(money(disc))}</b></div>` : ''}<div class="qnet"><span>${esc(t('q_net'))}</span><b>${esc(money(net) || '0')}</b></div><div class="qpaid"><span>${esc(t('q_fin_paid_l'))} (${esc(t('q_pm_' + (F.method || 'cash')))})</span><b>${esc(money(paid) || '0')}</b></div>${rem > 0 ? `<div class="qrem"><span>${esc(t('q_fin_rem_l'))}</span><b>${esc(money(rem))}</b></div>` : ''}</div>
+    ${F.notes.trim() ? `<div class="qpf-notes"><b>${esc(t('q_fin_notes'))}:</b> ${esc(F.notes.trim())}</div>` : ''}
+    <div class="qpf-sign"><div class="qpf-stamp${rem > 0 ? ' no' : ''}">${esc(t(rem > 0 ? 'q_fin_partial' : 'q_fin_paid_stamp'))}</div><div class="qpf-box"><span>${esc(t('q_fin_sign'))}</span></div></div>
+    ${H.footer && H.footer.trim() ? `<p class="qp-note">${esc(H.footer.trim())}</p>` : ''}</div>`;
 }
 function qPrintHTML() {
+  if (Q.doc === 'fin') return qPrintFinHTML();
   const ls = qLines(), tot = qTotal(ls), disc = qDiscAmt(tot), me = S.me || {};
   return `<div class="qp" dir="${settings.lang === 'en' ? 'ltr' : 'rtl'}"><div class="qp-head"><div class="qp-clinic">${esc(me.clinicName || '')}</div>${me.role === 'doctor' && me.name ? `<div>${esc(t('hero_doc', { n: me.name }))}</div>` : ''}</div>
     <h2>${esc(t('q_title_print'))}</h2><div class="qp-meta"><span>${esc(t('q_date'))}: <b>${esc(ymd(Date.now()))}</b></span>${Q.name.trim() ? `<span>${esc(t('q_patient'))}: <b>${esc(Q.name.trim())}</b></span>` : ''}</div>
     ${qChartHTML(true)}
-    <table class="qtable"><thead><tr><th>${esc(t('q_col_tr'))}</th><th>${esc(t('q_col_teeth'))}</th><th class="qnum">${esc(t('q_count'))}</th><th class="qnum">${esc(t('q_col_sub'))}</th></tr></thead><tbody>${ls.map(l => `<tr><td><b>${esc(treatLabel(l.tr))}</b></td><td>${l.teeth.length ? l.teeth.map(z => z.n).join(' · ') : '—'}</td><td class="qnum">${l.teeth.length || ''}</td><td class="qnum">${esc(money(l.sub) || '0')}</td></tr>`).join('')}</tbody></table>
+    ${qPTable(ls)}
     <div class="qcount"><span>${esc(t('q_teeth_total'))}</span><b>${qTeethCount()}</b></div>
-    <div class="qp-tot"><div><span>${esc(t('q_total'))}</span><b>${esc(money(tot) || '0')}</b></div>${disc ? `<div><span>${esc(t('q_disc'))}${Q.dtype === 'pct' ? ` (${Q.disc}%)` : ''}</span><b>${esc(money(disc))}</b></div><div class="qnet"><span>${esc(t('q_net'))}</span><b>${esc(money(qNet(tot)))}</b></div>` : ''}</div>${qSchedHTML()}
+    <div class="qp-tot"><div><span>${esc(t('q_total'))}</span><b>${esc(money(tot) || '0')}</b></div>${disc ? `<div><span>${esc(t('q_disc'))}${Q.dtype === 'pct' ? ` (${Q.disc}%)` : ''}</span><b>${esc(money(disc))}</b></div><div class="qnet"><span>${esc(t('q_net'))}</span><b>${esc(money(qNet(tot)))}</b></div>` : ''}</div>${qSchedBlock()}
     <p class="qp-note">${esc(t('q_note'))}</p></div>`;
 }
 
 Object.assign(ACT, {
+  qDoc(el) { if (Q.doc === el.dataset.v) return; Q.doc = el.dataset.v; qRender(); },
+  qFinAll() { Q.fin.paid = ''; qRender(); },
+  qFinChart(el) { Q.fin.chart = !!el.checked; },
+  qFinSize(el) { Q.fin.size = el.dataset.v === 'A4' ? 'A4' : 'A5'; qRender(); },
   qHalf() { Q.down = 0; const sc = qSchedule(); Q.down = sc && sc.instNet > 0 ? r2q(sc.instNet / 2) : 0; qRender(); },
   qTooth(el) { const n = el.dataset.n; if (Q.act.has(n)) Q.act.delete(n); else Q.act.add(n); qRender(); },
   qSelGrp(el) { const g = el.dataset.g, set = TEETH[Q.set]; Q.act.clear(); if (g === 'up' || g === 'all') set.up.forEach(n => Q.act.add(String(n))); if (g === 'lo' || g === 'all') set.lo.forEach(n => Q.act.add(String(n))); qRender(); },
@@ -186,20 +266,25 @@ Object.assign(ACT, {
   qLineInst(el) { qInstOver[el.dataset.tr] = !!el.checked; try { localStorage.setItem(Q_INST_KEY, JSON.stringify(qInstOver)); } catch (e) {} qRender(); },
   qInst(el) { Q.inst = !!el.checked; qRender(); },
   qSet(el) { if (Q.set === el.dataset.v) return; Q.set = el.dataset.v; Q.act.clear(); Q.sel.clear(); qRender(); },
-  qClear() { Q.sel.clear(); Q.flat.clear(); Q.act.clear(); Q.disc = 0; Q.down = 0; Q.mon = 0; Q.inst = false; qRender(); },
+  qClear() { Q.sel.clear(); Q.flat.clear(); Q.act.clear(); Q.disc = 0; Q.down = 0; Q.mon = 0; Q.inst = false; Object.assign(Q.fin, { no: '', date: '', birth: '', pn: '', insured: '', payer: '', paid: '', notes: '' }); qRender(); },
   qPrint() {
     if (!qLines().length) return toast(t('q_empty'), 'info');
+    if (Q.doc === 'fin') {   // الفاتورة النهائية تحتاج اسم المريض ورقماً: يُعطى رقم تلقائي متسلسل إن لم يُكتب
+      if (!Q.name.trim()) { toast(t('q_fin_need_name'), 'info'); const ni = $('#qName'); if (ni) ni.focus(); return; }
+      if (!Q.fin.no.trim()) { Q.fin.no = qTakeNo(); const fi = document.querySelector('[data-qf="no"]'); if (fi) fi.value = Q.fin.no; }
+    }
+    const pg = Q_PG();
     let box = $('#quotePrint'); if (!box) { box = document.createElement('div'); box.id = 'quotePrint'; document.body.appendChild(box); }
     box.innerHTML = qPrintHTML(); qFitA5(box);
     /* الفاتورة تُطبع دائماً على ورقة A5 عمودية (148×210 مم، هامش 8 مم) أياً كان حجم الورق الافتراضي للطابعة */
-    let st = $('#qPageSt'); if (st) st.remove(); st = document.createElement('style'); st.id = 'qPageSt'; st.textContent = `@page{size:${Q_A5.w}mm ${Q_A5.h}mm;margin:${Q_A5.m}mm}`; document.head.appendChild(st);
+    let st = $('#qPageSt'); if (st) st.remove(); st = document.createElement('style'); st.id = 'qPageSt'; st.textContent = `@page{size:${pg.w}mm ${pg.h}mm;margin:${pg.m}mm}`; document.head.appendChild(st);
     document.body.classList.add('print-quote');
-    const done = () => { document.body.classList.remove('print-quote'); const s2 = $('#qPageSt'); if (s2) s2.remove(); box.style.zoom = ''; window.removeEventListener('afterprint', done); };
+    const done = () => { document.body.classList.remove('print-quote'); const s2 = $('#qPageSt'); if (s2) s2.remove(); box.style.removeProperty('--f'); window.removeEventListener('afterprint', done); };
     window.addEventListener('afterprint', done);
     /* المتصفح يطلب A5 من الطابعة لكن الورق الفعلي يُختار في نافذة الطباعة/تعريف الطابعة: تنبيه مرة واحدة (نفس مفتاح الوصفة بالمقاس نفسه) */
-    const sz = `${Q_A5.w}×${Q_A5.h} mm`, key = 'cc_rx_tip_' + sz; let seen = false; try { seen = !!localStorage.getItem(key); } catch (e) {}
+    const sz = `${pg.w}×${pg.h} mm`, key = 'cc_rx_tip_' + sz; let seen = false; try { seen = !!localStorage.getItem(key); } catch (e) {}
     const go = () => setTimeout(() => window.print(), 60);
     if (seen || typeof appDialog !== 'function' || !L[settings.lang === 'en' ? 'en' : 'ar'].rxl_print_tip) return go();
-    appDialog({ msg: t('rxl_print_tip', { s: sz, n: 'A5' }), okL: t('rxl_print_go') }).then(v => { if (!v) return done(); try { localStorage.setItem(key, '1'); } catch (e) {} go(); });
+    appDialog({ msg: t('rxl_print_tip', { s: sz, n: pg.n }), okL: t('rxl_print_go') }).then(v => { if (!v) return done(); try { localStorage.setItem(key, '1'); } catch (e) {} go(); });
   }
 });
