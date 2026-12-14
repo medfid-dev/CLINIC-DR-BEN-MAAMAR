@@ -278,6 +278,30 @@ const pat = (n, o) => ({ name: n, birthYear: 1990, gender: 'ذكر', reason: 'ق
       r = await J('DELETE', `/api/appts/${l[0].id}`, B); l = await ap(); ok(r.s === 200 && l.length === 0, 'حذف الموعد من القائمة');
       r = await vis({ today: '2026-10-30', lines: [{ tooth: '36', treatment: 'علاج عصب', total: 6000, sessions: 2, pay: 0 }] }); l = await ap();
       const bk = (await J('GET', '/api/backup', B)).j; ok(Array.isArray(bk.appts) && bk.appts.some(x => x.id === l[0].id), 'النسخة الاحتياطية تتضمن المواعيد');
+      /* استشارة + موعد علاج آخر: عند حضور المريض (ولو بكتابة اسم مختلفة ام/أم) تُحمل مواعيده المستحقة إلى المعاينة */
+      { const N2 = 'ام الخير', P2 = { birthYear: 1991, phone: '0551111111' }; const rm0 = (await J('GET', '/api/state', B)).j.patients.find(z => z.status === 'in'); if (rm0) await J('POST', `/api/patients/${rm0.id}/finish`, B, { lines: [] });
+        const q0 = (await J('POST', '/api/patients', B, pat(N2, { ...P2, reason: 'استشارة', tooth: '' }))).j; await J('POST', `/api/patients/${q0.id}/enter`, B);
+        await J('POST', `/api/patients/${q0.id}/finish`, B, { today: new Date().toISOString().slice(0, 10), lines: [], next: [{ treatment: 'قلع', tooth: '46', gap: 0 }] });
+        const q1 = (await J('POST', '/api/patients', B, pat('أم الخير', { ...P2, reason: 'استشارة', tooth: '' }))).j;
+        const q1s = (await J('GET', '/api/state', B)).j.patients.find(z => z.id === q1.id);
+        ok(q1s && Array.isArray(q1s.appt) && q1s.appt.length === 1 && q1s.appt[0].treatment === 'قلع' && q1s.appt[0].tooth === '46', 'مريض جاء بموعد استشارة→علاج يحمل علاجه وسنّه إلى المعاينة حتى لو اختلفت كتابة الاسم');
+        const q2 = (await J('POST', '/api/patients', B, pat('شخص آخر', { birthYear: 1960 }))).j; ok(!(await J('GET', '/api/state', B)).j.patients.find(z => z.id === q2.id).appt, 'مريض بلا مواعيد لا يحمل شيئاً'); }
+      /* سبب الزيارة في الأرشيف = ما حدّده الطبيب في المعاينة، لا سبب تسجيل الممرضة */
+      { const rm2 = (await J('GET', '/api/state', B)).j.patients.find(z => z.status === 'in'); if (rm2) await J('POST', `/api/patients/${rm2.id}/finish`, B, { lines: [] });
+        const z = (await J('POST', '/api/patients', B, pat('مريض السبب', { birthYear: 1970, reason: 'فحص وتنظيف', tooth: '' }))).j; await J('POST', `/api/patients/${z.id}/enter`, B);
+        await J('POST', `/api/patients/${z.id}/finish`, B, { lines: [{ tooth: '17', treatment: 'قلع', total: 1000, sessions: 1, pay: 1000 }] });
+        const it = (await J('GET', '/api/archive?name=' + encodeURIComponent('مريض السبب'), B)).j.items[0], rec = it.grp ? it.grp[0] : it;
+        ok(rec && rec.reason === 'قلع' && rec.regReason === 'فحص وتنظيف', 'سبب الزيارة في الأرشيف يؤخذ من علاج الطبيب (قلع) لا من سبب الممرضة'); }
+      /* موعدان مستحقان لعلاجين: إنجاز أحدهما اليوم لا يحذف موعد الآخر */
+      { const N3 = 'مريض موعدين', P3 = { birthYear: 1985, phone: '0552222222' }, td3 = new Date().toISOString().slice(0, 10); const rm1 = (await J('GET', '/api/state', B)).j.patients.find(z => z.status === 'in'); if (rm1) await J('POST', `/api/patients/${rm1.id}/finish`, B, { lines: [] });
+        let z = (await J('POST', '/api/patients', B, pat(N3, { ...P3, reason: 'استشارة', tooth: '' }))).j; await J('POST', `/api/patients/${z.id}/enter`, B);
+        await J('POST', `/api/patients/${z.id}/finish`, B, { today: td3, lines: [], next: [{ treatment: 'قلع', tooth: '46', gap: 0 }, { treatment: 'علاج عصب', tooth: '16', gap: 0 }] });
+        const ap3 = async () => (await J('GET', '/api/state', B)).j.appts.filter(x => x.name === N3);
+        ok((await ap3()).length === 2, 'موعدان لعلاجين مختلفين لنفس المريض');
+        z = (await J('POST', '/api/patients', B, pat(N3, { ...P3, tooth: '46' }))).j; await J('POST', `/api/patients/${z.id}/enter`, B);
+        await J('POST', `/api/patients/${z.id}/finish`, B, { today: td3, lines: [{ tooth: '46', treatment: 'قلع', total: 1000, sessions: 1, pay: 0 }] });
+        const l3 = await ap3(); ok(l3.length === 1 && l3[0].treatment === 'علاج عصب', 'إنجاز القلع يحذف موعده فقط ويبقى موعد العلاج الآخر');
+        r = await J('PUT', `/api/appts/${l3[0].id}`, B, { delta: 2 }); ok(r.s === 200, 'تعديل تاريخ الموعد ينجح'); }
       /* أيام الانتظار التي يختارها الطبيب في نافذة المعاينة (➕/➖) تُطبَّق على موعد الحصة القادمة */
       r = await vis({ today: '2026-10-30', lines: [{ tooth: '46', treatment: 'علاج عصب', total: 6000, sessions: 2, pay: 0, gap: 3 }] }); l = await ap(); ok(r.s === 200 && l.some(x => x.tooth === '46' && x.date === '2026-11-02'), 'الموعد يتبع الأيام التي عدّلها الطبيب (3 أيام)');
       r = await vis({ today: '2026-10-30', lines: [{ tooth: '47', treatment: 'علاج عصب', total: 6000, sessions: 2, pay: 0, gap: 999 }] }); l = await ap(); ok(l.some(x => x.tooth === '47' && x.date === '2026-11-09'), 'قيمة أيام غير صالحة تُهمَل ويُستعمل الافتراضي');
@@ -511,6 +535,10 @@ const pat = (n, o) => ({ name: n, birthYear: 1990, gender: 'ذكر', reason: 'ق
       r = await J('PUT', '/api/rx/template', RD, { clinic: ' عيادة الأمل ', doctor: null, spec: 'جراحة الأسنان', phone: '0550 00 00 00', address: 'x'.repeat(400), logo: 'data:image/png;base64,iVBORw0KGgo=', lang: 'fr' });
       ok(r.s === 200 && r.j.clinic === 'عيادة الأمل' && r.j.doctor === null && r.j.phone === '0550 00 00 00' && r.j.address.length === 160 && r.j.lang === 'fr' && r.j.logo.startsWith('data:image/png'), 'قالب الوصفة: حفظ وتقليم');
       r = await J('PUT', '/api/rx/template', RD, { logo: 'data:text/html;base64,PHNjcmlwdD4=', lang: 'zz', clinic: 5 }); ok(r.j.logo === '' && r.j.lang === 'ar', 'قالب الوصفة: يرفض شعاراً غير صورة ولغة غير معروفة');
+      r = await J('PUT', '/api/rx/template', RD, { lang: 'fr', lay: { w: 210, h: 297, blocks: { t25: { x: 10, y: 20, w: 60, txt: 'Dr {patient}\nمرحبا', u: 1, bg: 1, dr: 'ltr', bf: 'serif', lh: 1.4, fs: 11 }, rule10: { x: 5, y: 50, w: 100, th: 0.3, st: 'dotted' }, t99: { x: 1, y: 1, w: 10 }, rule12: { x: 5, y: 60, w: 50, st: 'zigzag' } } } });
+      { const bl = (r.j.lay || {}).blocks || {}; ok(bl.t25 && bl.t25.u === 1 && bl.t25.bg === 1 && bl.t25.dr === 'ltr' && bl.t25.bf === 'serif' && bl.t25.txt.includes('\n') && bl.rule10 && bl.rule10.st === 'dotted' && !bl.t99 && bl.rule12 && !bl.rule12.st, 'تخطيط الوصفة: نصوص وخطوط إضافية (حتى 30/12) بتسطير وخلفية واتجاه ونمط خط، ويرفض غير المعروف'); }
+      r = await J('PUT', '/api/rx/template', RD, { lang: 'fr', lay: { w: 210, h: 297, blocks: { list: { x: 10, y: 100, w: 190, sk: 1, skb: 270, skt: 0.4, skd: 'b' } } } });
+      { const lb = ((r.j.lay || {}).blocks || {}).list || {}; ok(lb.sk === 1 && lb.skb === 270 && lb.skt === 0.4 && lb.skd === 'b', 'تخطيط الوصفة: خط مائل بعد آخر دواء (sk/skb/skt/skd) يُحفظ'); }
       r = await J('PUT', '/api/rx/template', RD, { clinic: 'عيادة الأمل', lang: 'en' }); r = await J('GET', '/api/rx', RD2); ok(r.j.template === null, 'عزل: قالب عيادة أخرى لم يتأثر');
       r = await J('PUT', '/api/rx/drugs', RD, { drugs: [['Foo', 'فو', 'Foobar, Foox', 'cp 10 mg; sirop', 'تجريبي'], { n: 'Bar', b: 'Barx', f: 'gél 5 mg' }, 'Baz', { name: '' }, 7, ['']] });
       ok(r.s === 200 && r.j.count === 3, 'استيراد أدوية: يُقبل الصالح فقط (3)');

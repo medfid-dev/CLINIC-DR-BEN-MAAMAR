@@ -219,6 +219,8 @@ Object.assign(L.ar, { set_appt: 'العمل بالمواعيد', set_appt_sub: '
 Object.assign(L.en, { set_appt: 'Appointments mode', set_appt_sub: 'Limit nurse registration to appointments on days you choose', appt_enable: 'Appointments only', appt_enable_sub: 'When off, nurses register as usual', appt_days: 'Appointment-only days:', appt_hint: 'On these days the nurse can only register patients whose appointment is due (today or earlier) in the appointments list. You can register anyone. The appointment is set after the visit (waiting days in the finish summary) and can be edited from the Appointments tab. On other days nothing changes.', appt_saved: 'Appointment settings saved ✅', appt_gate_h: '🗓️ Appointments only today', appt_gate_hint: 'Register the patient from the due appointments below. Patients without an appointment cannot be registered.', appt_gate_empty: 'No appointments due today', appt_reg: '➕ Register', appt_registered: '✓ Registered', e_appt_only: 'Appointments only today: this patient has no due appointment', e_already_registered: 'This patient is already in the waiting list', cont_title: '🔁 This patient has an unfinished treatment (sessions remaining)', cont_btn: '▶ Continue the treatment today', ap_search: '🔍 Search appointments: name, phone, tooth, treatment, date...', tab_appts: 'Appointments 📅', ap_gap_l: 'Days until next session', ap_banner: '{n} patient(s) due:', ap_view: 'Open appointments', ap_late: '{n} day(s) overdue', ap_today: 'Today', ap_in: 'in {n} day(s)', ap_day: 'day', ap_date: 'Session date', ap_del: 'Delete', ap_del_q: 'Remove this appointment from the list?', ap_deleted: 'Appointment removed', ap_due_h: 'Due now', ap_up_h: 'Upcoming', ap_empty: 'No appointments. The next session date is set automatically when a session is finished and more sessions remain for the same treatment.', ap_hint: 'A patient stays under "Due now" until the session is done, or remove them manually. The default gap is set in Settings → Sessions & prices.' });
 Object.assign(L.ar, { pl_del_sess: 'حذف حصة من هذا العلاج', pl_sess_removed: 'حُذفت حصة من العلاج ✅', requeue: 'إلى آخر الصف', t_requeued: 'نُقل المريض إلى آخر قائمة الانتظار ↩️' });
 Object.assign(L.en, { pl_del_sess: 'Remove a session from this treatment', pl_sess_removed: 'Session removed from the treatment ✅', requeue: 'Send to end of queue', t_requeued: 'Patient moved to the end of the queue ↩️' });
+Object.assign(L.ar, { teeth_seen_l: 'سن زارت فيه المعاينة بدون علاج ملوَّن (استشارة…)' });
+Object.assign(L.en, { teeth_seen_l: 'Tooth seen in a visit without a colored treatment (consultation…)' });
 Object.assign(L.ar, { col_on_l: 'تلوين السن', col_part_l: 'أثناء العلاج', col_done_l: 'عند الاكتمال', col_hint: 'لكل علاج: لون السن أثناء العلاج (حصص متبقية) ولونه عند اكتمال الحصص، ويظهران في مخطط الأسنان بالمعاينة وفي سجل المريض.' });
 Object.assign(L.en, { col_on_l: 'Color the tooth', col_part_l: 'In progress', col_done_l: 'Completed', col_hint: 'Per treatment: tooth color while sessions remain and once completed; shown in the consultation tooth chart and the patient record.' });
 Object.assign(L.ar, { pf_title: 'ملفات المريض السابقة', pf_sub: 'صور وأشعة من زيارات سابقة — اطّلع عليها قبل أي إجراء (اضغط للتكبير)' });
@@ -836,7 +838,8 @@ async function loadPtFiles(a) {
   } catch (e) {}
 }
 async function loadAccount(a) {
-  try { const r = await api('GET', `/api/account?name=${encodeURIComponent(a.name)}&year=${a.birthYear}`); if (!S.me || $('#consultationArea').dataset.pid !== a.id) return; r.key = { name: a.name, year: a.birthYear }; S.account = r; recalc(); const c = $('#consultationArea'); c.dataset.sig = ''; renderAll(); } catch (e) {}
+  try { const r = await api('GET', `/api/account?name=${encodeURIComponent(a.name)}&year=${a.birthYear}`); if (!S.me || $('#consultationArea').dataset.pid !== a.id) return; r.key = { name: a.name, year: a.birthYear }; S.account = r; { const ex = statusFromItems(r.teeth || []); for (const n of [...S.teeth]) { const o = ex.get(n); if (o && o.ext) S.teeth.delete(n); } }   /* سن مقلوع سابقاً (جاء من تسجيل المريض) لا يبقى محدداً في المعاينة */
+    recalc(); const c = $('#consultationArea'); c.dataset.sig = ''; renderAll(); } catch (e) {}
 }
 /* ===== مخطط الأسنان (FDI) ===== */
 const TEETH = { adult: { up: [18,17,16,15,14,13,12,11,21,22,23,24,25,26,27,28], lo: [48,47,46,45,44,43,42,41,31,32,33,34,35,36,37,38] }, child: { up: [55,54,53,52,51,61,62,63,64,65], lo: [85,84,83,82,81,71,72,73,74,75] } };
@@ -1083,20 +1086,22 @@ function teethStatus(records) {
     const tl = x.treatments || String(x.treatment || '').split(' + ');
     (x.teeth || []).forEach(n => tl.forEach(tr => items.push({ tooth: String(n), treatment: tr, no: 1, sessions: 1, at: x.finishedAt })));
   });
-  return statusFromItems(items);
+  const st = statusFromItems(items); st.seen = new Map();   // أسنان زارت فيها المعاينة بعلاج غير ملوَّن (استشارة…) تُعلَّم بإطار متقطع بدل إخفاء المخطط
+  for (const it of items) { const n = String(it.tooth || ''); if (ALL_TEETH.has(n) && !st.has(n) && !st.seen.has(n)) st.seen.set(n, it.treatment); }
+  return st;
 }
 const toothCls = (o) => o ? ' tc' : '', toothSty = o => o ? ` style="${tcStyle(o.color)}"` : '';
 function colLegend(st) {
   const m = new Map(); for (const o of st.values()) { const k = o.tr + '|' + o.color; if (!m.has(k)) m.set(k, `<span class="col-leg"><i style="background:${o.color}"></i>${esc(treatLabel(o.tr))}${o.full ? '' : ' · ' + t('col_part_l')}</span>`); }
   return m.size ? `<div class="col-legs">${[...m.values()].join('')}</div>` : '';
 }
-function teethMapHTML(records) {
+function teethMapHTML(records, always) {
   const st = teethStatus(records), has = set => set.up.concat(set.lo).some(n => st.has(String(n)));
-  if (!st.size) return '';
-  const btn = n => { const o = st.get(String(n)); return `<span class="tooth-btn ro${n % 10 >= 6 && n < 50 ? ' molar' : ''}${toothCls(o)}"${o ? ` title="${esc(o.label)}"` : ''}${toothSty(o)}>${n}</span>`; };
+  if (!st.size && !st.seen.size && !always) return '';   // في سجل المريض يظهر المخطط دائماً؛ في بطاقات الانتظار والأرشيف يُخفى إن كان فارغاً
+  const btn = n => { const o = st.get(String(n)), sn = !o && st.seen.get(String(n)); return `<span class="tooth-btn ro${n % 10 >= 6 && n < 50 ? ' molar' : ''}${toothCls(o)}${sn ? ' seen' : ''}"${o ? ` title="${esc(o.label)}"` : sn ? ` title="${esc(sn)}"` : ''}${toothSty(o)}>${n}</span>`; };
   const half = arr => `<div class="arch-half">${arr.slice(0, arr.length / 2).map(btn).join('')}</div><div class="arch-half">${arr.slice(arr.length / 2).map(btn).join('')}</div>`;
   const chart = set => `<div class="teeth-chart"><div class="arch">${half(set.up)}</div><div class="arch-sep"></div><div class="arch">${half(set.lo)}</div></div>`;
-  return `<div class="hist-teeth"><div class="ht-head"><b>${t('teeth_map')}</b></div>${colLegend(st)}${chart(TEETH.adult)}${has(TEETH.child) ? chart(TEETH.child) : ''}</div>`;
+  return `<div class="hist-teeth"><div class="ht-head"><b>${t('teeth_map')}</b></div>${colLegend(st)}${st.seen.size ? `<div class="col-legs"><span class="col-leg"><i class="seen-i"></i>${t('teeth_seen_l')}</span></div>` : ''}${chart(TEETH.adult)}${has(TEETH.child) ? chart(TEETH.child) : ''}</div>`;
 }
 /* خطط العلاج متعددة الحصص (والتقويم) في سجل المريض: عدد الحصص، المبالغ، التواريخ، وجدول الأسلاك لكل حصة */
 function plansHistHTML(recs, dd) {
@@ -1158,7 +1163,7 @@ async function showHistory(name, year) {
   body.innerHTML = `<div class="hist-sum"><div class="hv-head"><div class="hv-who"><div class="hs-name">${esc(r.name)} ${vcB(r.visits)}</div>
       <div class="hs-meta">${t('sex')}: <strong>${esc(genderL(r.gender))}</strong> | ${t('birth')}: <strong>${r.birthYear}</strong> (${new Date().getFullYear() - r.birthYear} ${t('years_short')})${r.phone ? ` | ☎️ <span dir="ltr">${esc(r.phone)}</span>` : ''}</div></div>${debtBox}</div>
       <div class="hv-facts"><span>${t('hist_visits')}: <b>${r.visits}</b></span><span>${t('hist_last')}: <b>${dd(r.lastVisit)}</b></span>${wb ? `<span>${t('wal_bal_b')}: <b>${money(wb)}</b></span>` : ''}</div></div>
-    ${DENT() ? teethMapHTML(r.records) : ''}
+    ${DENT() ? teethMapHTML(r.records, true) : ''}
     <div class="hv-tabs">${tb('visits', t('hv_tab_visits'))}${tb('plans', t('hv_tab_plans'))}${tb('pays', t('hv_tab_pays'))}${tb('media', t('hv_tab_media'))}</div>
     ${pane('visits', cur + (visits || (cur ? '' : `<div class="hint">${t('hist_none')}</div>`)))}
     ${pane('plans', plansHistHTML(r.records, dd) || `<div class="hint">${t('hv_no_plans')}</div>`)}
@@ -1207,7 +1212,7 @@ function syncSchedule() {
 /* يوم/ساعة العيادة بنفس معادلة الخادم (إزاحة tz المحفوظة عند الإعداد) */
 const apptClock = () => { const d = new Date(Date.now() + ((S.apptMode && S.apptMode.tz) || 0) * 6e4); return { day: d.toISOString().slice(0, 10), dow: d.getUTCDay() }; };
 const apptModeOn = () => !!(S.apptMode && S.apptMode.enabled && (S.apptMode.days || []).includes(apptClock().dow));
-const pKey = (n, y) => String(n).trim().toLowerCase() + '|' + y;
+const pKey = (n, y) => String(n == null ? '' : n).normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640\u0300-\u036f]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').toLowerCase().replace(/\s+/g, ' ').trim() + '|' + y;   // نفس توحيد الاسم في الخادم (patKey)
 function renderApptGate() {
   const form = $('form[data-form=addPatient][data-pre=pn]'); if (!form || !S.me || S.me.role !== 'nurse') return;
   const on = apptModeOn(); let g = $('#apptGate');
@@ -1591,6 +1596,7 @@ const ACT = {
   toothTr(el) { const k = lineKey(el.dataset.th, el.dataset.v); if (S.removed.has(k)) S.removed.delete(k); else S.removed.add(k); recalc(); },
   treat(el) { const v = el.dataset.v, i = S.treatments.indexOf(v); if (i >= 0) { if (S.treatments.length <= 1) return toast(t('pick_treat_min'), 'warning'); S.treatments.splice(i, 1); } else S.treatments.push(v); el.classList.toggle('selected', i < 0); el.setAttribute('aria-checked', String(i < 0)); if (i < 0) unRemove('', v); recalc(); },
   async finish(el) {
+    { const n = nx(); if (n.tr && DENT() && !flatOf(n.tr) && !n.th.trim()) { toast(t('nx_need_tooth'), 'warning'); const f = $('[data-input=nxTh]'); if (f) { f.scrollIntoView({ block: 'center' }); f.focus(); } return; } }   // موعد علاج بلا سن يفتح المعاينة القادمة على السن الخطأ
     const m = moneyTotals(); if (!await finishSummary(el.dataset.id, m)) return;   // شاشة التأكيد: الرفض يُبقي الطبيب في المعاينة ليعدّل
     const r = await run(() => api('POST', `/api/patients/${el.dataset.id}/finish`, { today: localDay(), lines: m.ls.map(l => l.cont ? { plan: l.plan.id, pay: l.pay, gap: l.gap, ortho: orthoSend(l) } : { tooth: l.th, teeth: l.ths && l.ths.length > 1 ? l.ths : undefined, treatment: l.tr, total: l.tot, sessions: l.sessions, pay: l.pay, gap: l.gap, ortho: orthoSend(l) }), debts: m.ps.filter(x => x.pay > 0).map(x => x.kind === 'rec' ? { rec: x.id, pay: x.pay } : { plan: x.id, pay: x.pay }), wallet: m.w, next: nxBody(), ...medBody(), notes: ($('#consultNotes') || {}).value || '', patientNote: ($('#patientNote') || {}).value || '', rx: window.rxLines ? rxLines() : [], docs: window.docsList ? docsList() : [], rxHead: window.rxHeadSnap ? rxHeadSnap() : undefined })); if (!r) return; if (window.rxDone) rxDone();
     toast(t('t_finished'), 'success'); await refresh(); docTab('waiting');
@@ -1610,7 +1616,7 @@ const ACT = {
     m.innerHTML = `<div class="modal-card"><div class="modal-head"><h3>${t('ae_title')}</h3><button type="button" class="btn-action btn-ghost modal-x" data-act="closeModal" aria-label="close">✕</button></div>
       ${f('Name', t('ae_name'), a.name, 'maxlength="80"')}${f('Year', t('ae_year'), a.birthYear, 'type="number" min="1900" max="' + YEAR + '"')}
       <div class="form-group"><label>${t('sex')}</label><select id="aeGender"><option value="ذكر"${a.gender !== 'أنثى' ? ' selected' : ''}>${t('male')}</option><option value="أنثى"${a.gender === 'أنثى' ? ' selected' : ''}>${t('female')}</option></select></div>
-      <div class="form-group"><label>${t('reason_s')}</label><select id="aeReason">${REASONS.map(r => `<option value="${esc(r[0])}"${a.reason === r[0] ? ' selected' : ''}>${esc(settings.lang === 'en' ? r[1] : r[0])}</option>`).join('')}</select></div>
+      <input type="hidden" id="aeReason" value="${esc(a.regReason || a.reason)}">
       ${DENT() ? f('Tooth', t('tooth'), a.tooth === 'غير محدد' ? '' : a.tooth, 'maxlength="20"') : `<span hidden>${f('Tooth', '', a.tooth === 'غير محدد' ? '' : a.tooth, 'maxlength="20"')}</span>`}${f('Phone', t('ae_phone'), a.phone || '', 'type="tel" maxlength="25"')}
       ${f('Treats', t('ae_treats'), (a.treatments || [a.treatment]).join(' + '), 'maxlength="200"')}
       <div class="form-group"><label>${t('notes_l')}</label><textarea id="aeNotes" rows="3" maxlength="2000">${esc(a.notes || '')}</textarea></div>
@@ -1920,7 +1926,7 @@ const acOff = el => {
 };
 ['focusin', 'pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, e => acOff(e.target), true));
 document.querySelectorAll('input,textarea').forEach(acOff);
-const APP_VER = 'v200';
+const APP_VER = 'v210';
 Object.assign(L.ar, { set_about: 'عن البرنامج' });
 Object.assign(L.en, { set_about: 'About' });
 const ABOUT = {
@@ -1992,6 +1998,8 @@ function ptUpdate() { const b = $('#ptBox'); if (b) b.outerHTML = perToothHTML()
 
 /* كلمات قصيرة لشريط تبويبات الطبيب (الأيقونة منفصلة في HTML) */
 Object.assign(L.ar, { wz_4_s: 'الوصفة والملاحظات' }); Object.assign(L.en, { wz_4_s: 'Prescription & notes' });
+Object.assign(L.ar, { nx_need_tooth: 'اكتب رقم السن في «موعد لعلاج آخر» قبل إنهاء المعاينة' });
+Object.assign(L.en, { nx_need_tooth: 'Enter the tooth number in “Appointment for another treatment” before finishing' });
 Object.assign(L.ar, { tooth_ext_lock: 'السن {n} مقلوع سابقاً ولا يمكن تحديده مرة أخرى' });
 Object.assign(L.en, { tooth_ext_lock: 'Tooth {n} was already extracted and cannot be selected again' });
 Object.assign(L.ar, { sess_paid: 'المقبوض في هذه الحصة:' });

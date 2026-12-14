@@ -5,6 +5,10 @@
    إن لم يُحفظ تخطيط يبقى التخطيط الكلاسيكي كما هو. يعتمد على rx.js وapp.js. */
 
 Object.assign(L.ar, {
+  rxl_sk: 'خط مائل بعد آخر دواء (يمنع إضافة أدوية بعد الطباعة)', rxl_skb: 'نهاية الخط المائل — Y (مم)', rxl_skt: 'سماكة الخط المائل (مم)', rxl_skd: 'اتجاه الخط المائل', rxl_skd_a: '↗ من أسفل اليسار', rxl_skd_b: '↖ من أسفل اليمين',
+  rxl_u: 'تسطير', rxl_bg: 'خلفية بيضاء (يغطي الخط خلفه)', rxl_dir: 'اتجاه النص', rxl_dir_auto: 'تلقائي', rxl_ffb: 'الخط', rxl_stl: 'نوع الخط', rxl_st_solid: 'متصل', rxl_st_dashed: 'متقطّع', rxl_st_dotted: 'منقّط', rxl_st_double: 'مزدوج',
+  rxl_tokens: 'يمكن كتابة {patient} {age} {date} {clinic} {doctor} {spec} {phone} {address} داخل النص فتُستبدل ببيانات الوصفة.',
+  rxl_preset: '📄 قالب جاهز مثل الصورة', rxl_preset_c: 'استبدال التخطيط الحالي بقالب «ترويسة عيادة أسنان» (شعار في الوسط، كتلتان نصيّتان، خطوط، تذييل)؟ يمكنك تعديل كل شيء بعده.',
   rxl_prev: 'معاينة الوصفة بالتخطيط المحفوظ', rxl_print_go: 'متابعة الطباعة', rxl_print_tip: '🖨️ حجم الصفحة {s}. في نافذة الطباعة اختر «حجم الورق» = {n} (وإن لم يظهر فاضبطه في خصائص الطابعة)', rxl_btn: 'تعديل التخطيط', rxl_title: '🎨 مصمّم تخطيط الوصفة', rxl_paper: 'الورقة', rxl_w: 'العرض (مم)', rxl_h: 'الارتفاع (مم)', rxl_swap: 'تبديل الاتجاه ↔',
   rxl_grid: 'خطوة التحريك', rxl_nogrid: 'حرّة', rxl_zoom: 'التكبير', rxl_font: 'نوع الخط', rxl_ff_def: 'الافتراضي', rxl_ff_serif: 'مزخرف (Serif)', rxl_ff_sans: 'بسيط', rxl_ff_mono: 'ثابت العرض',
   rxl_blocks: 'العناصر', rxl_show: 'إظهار العنصر', rxl_x: 'X — من اليسار (مم)', rxl_y: 'Y — من الأعلى (مم)', rxl_bw: 'العرض (مم)', rxl_bh: 'الارتفاع (مم)', rxl_fs: 'حجم الخط (pt)',
@@ -18,6 +22,10 @@ Object.assign(L.ar, {
   rxlb_t1: 'نص حر 1', rxlb_t2: 'نص حر 2', rxlb_t3: 'نص حر 3', rxlb_t4: 'نص حر 4', rxlb_t5: 'نص حر 5', rxlb_t6: 'نص حر 6'
 });
 Object.assign(L.en, {
+  rxl_sk: 'Diagonal line after the last drug (prevents adding drugs after printing)', rxl_skb: 'Diagonal line end — Y (mm)', rxl_skt: 'Diagonal line thickness (mm)', rxl_skd: 'Diagonal direction', rxl_skd_a: '↗ from bottom-left', rxl_skd_b: '↖ from bottom-right',
+  rxl_u: 'Underline', rxl_bg: 'White background (covers the line behind)', rxl_dir: 'Text direction', rxl_dir_auto: 'Auto', rxl_ffb: 'Font', rxl_stl: 'Line style', rxl_st_solid: 'Solid', rxl_st_dashed: 'Dashed', rxl_st_dotted: 'Dotted', rxl_st_double: 'Double',
+  rxl_tokens: 'You can type {patient} {age} {date} {clinic} {doctor} {spec} {phone} {address} in the text; they are replaced with the prescription data.',
+  rxl_preset: '📄 Ready template like the picture', rxl_preset_c: 'Replace the current layout with the “dental clinic letterhead” template (centered logo, two text blocks, lines, footer)? You can edit everything afterwards.',
   rxl_prev: 'Preview with your saved layout', rxl_print_go: 'Continue to print', rxl_print_tip: '🖨️ Page size {s}. In the print dialog set "Paper size" = {n} (or set it in the printer preferences)', rxl_btn: 'Customize prescription layout', rxl_title: '🎨 Prescription layout designer', rxl_paper: 'Paper', rxl_w: 'Width (mm)', rxl_h: 'Height (mm)', rxl_swap: 'Swap orientation ↔',
   rxl_grid: 'Move step', rxl_nogrid: 'Free', rxl_zoom: 'Zoom', rxl_font: 'Font family', rxl_ff_def: 'Default', rxl_ff_serif: 'Serif', rxl_ff_sans: 'Sans', rxl_ff_mono: 'Monospace',
   rxl_blocks: 'Elements', rxl_show: 'Show element', rxl_x: 'X — from left (mm)', rxl_y: 'Y — from top (mm)', rxl_bw: 'Width (mm)', rxl_bh: 'Height (mm)', rxl_fs: 'Font size (pt)',
@@ -31,13 +39,17 @@ Object.assign(L.en, {
   rxlb_t1: 'Free text 1', rxlb_t2: 'Free text 2', rxlb_t3: 'Free text 3', rxlb_t4: 'Free text 4', rxlb_t5: 'Free text 5', rxlb_t6: 'Free text 6'
 });
 
-const RXL_IDS = ['logo', 'clinic', 'doctor', 'spec', 'contact', 'date', 'patient', 'age', 'title', 'list', 'sign', 'rule1', 'rule2', 'rule3', 't1', 't2', 't3', 't4', 't5', 't6'];
+const RXL_BASE = ['logo', 'clinic', 'doctor', 'spec', 'contact', 'date', 'patient', 'age', 'title', 'list', 'sign'];
+const RXL_RULES = Array.from({ length: 12 }, (_, i) => 'rule' + (i + 1)), RXL_FREE = Array.from({ length: 30 }, (_, i) => 't' + (i + 1));
+const RXL_IDS = [...RXL_BASE, ...RXL_RULES, ...RXL_FREE];
+const RXL_REND = ['logo', ...RXL_RULES, ...RXL_BASE.slice(1), ...RXL_FREE];   // الخطوط تُرسم أولاً لتغطيها النصوص ذات الخلفية البيضاء
+const RXL_EXTRA = /^(t\d+|rule([3-9]|1[0-2]))$/;
 const RXL_PAPERS = { A4: [210, 297], A5: [148, 210], A6: [105, 148], LETTER: [216, 279] };
 const RXL_FF = { serif: "Georgia,'Times New Roman',serif", sans: "'Segoe UI',Tahoma,Arial,sans-serif", mono: "'Courier New',monospace" };
 const RXL_PXMM = 96 / 25.4;
 const RXL = { lay: null, sel: 'clinic', k: 1, drag: null, dir: 'rtl' };
-const rxlKind = id => id === 'logo' ? 'img' : /^rule/.test(id) ? 'rule' : id === 'list' ? 'list' : /^t\d$/.test(id) ? 'free' : 'text';
-const rxlName = id => t('rxlb_' + id);
+const rxlKind = id => id === 'logo' ? 'img' : /^rule/.test(id) ? 'rule' : id === 'list' ? 'list' : /^t\d+$/.test(id) ? 'free' : 'text';
+const rxlName = id => { const m = /^(t|rule)(\d+)$/.exec(id); return m ? t('rxlb_' + m[1] + '1').replace(/\d+\s*$/, '').trim() + ' ' + m[2] : t('rxlb_' + id); };
 const rxlNum = v => Math.round(v * 100) / 100;
 
 function rxlDefault(w, h, dir) {
@@ -59,7 +71,8 @@ function rxlDefault(w, h, dir) {
     list: { x: m, y: 79, w: cw, fs: 14, lh: 1.5, gap: 4, num: 1, al: startAl, vis: 1 },
     sign: { x: rtl ? m : w - m - 55, y: rxlNum(h - 45), w: 55, fs: 11, al: 'center', vis: 1 },
     rule3: { x: m, y: 100, w: cw, th: 0.3, vis: 0 },
-    t1: extra(100), t2: extra(110), t3: extra(120), t4: extra(130), t5: extra(140), t6: extra(150)
+    ...Object.fromEntries(RXL_RULES.slice(3).map(id => [id, { x: m, y: 100, w: cw, th: 0.3, vis: 0 }])),
+    ...Object.fromEntries(RXL_FREE.map((id, i) => [id, extra(100 + (i % 6) * 10)]))
   };
 }
 const rxlNew = (w, h, dir) => ({ w, h, grid: 1, ff: '', blocks: rxlDefault(w, h, dir) });
@@ -80,17 +93,18 @@ function rxlRender(lay, T, lines, pat, ts, o) {
     patient: `${L.patient}: <b>${esc(pat && pat.name || (o.design ? t('rxl_sample') : ''))}</b>`, age: age == null ? '' : `${L.age}: <b>${age} ${L.years}</b>`
   };
   const parts = [];
-  for (const id of RXL_IDS) {
+  const tok = { patient: esc(pat && pat.name || (o.design ? t('rxl_sample') : '')), age: age == null ? '' : `${age} ${L.years}`, date: d, clinic: esc(T.clinic), doctor: esc(T.doctor), spec: esc(T.spec), phone: esc(T.phone), address: esc(T.address) };
+  for (const id of RXL_REND) {
     const b = B[id]; if (!b.vis) continue; const kind = rxlKind(id);
     let st = `left:${b.x}mm;top:${b.y}mm;width:${b.w}mm;`, inner = '';
     if (kind === 'rule') {
       const th = b.th || 0.5; st += `height:${o.design ? Math.max(th, 2.5) : th}mm;`;
-      inner = `<div style="position:absolute;left:0;right:0;top:0;border-top:${th}mm ${b.ds ? 'dashed' : 'solid'} ${b.col || '#000'}"></div>`;
+      inner = `<div style="position:absolute;left:0;right:0;top:0;border-top:${th}mm ${['solid', 'dashed', 'dotted', 'double'].includes(b.st) ? b.st : (b.ds ? 'dashed' : 'solid')} ${b.col || '#000'}"></div>`;
     } else if (kind === 'img') {
       st += `height:${b.h || 24}mm;`;
       inner = T.logo ? `<img src="${esc(T.logo)}" alt="" style="width:100%;height:100%;object-fit:contain;display:block">` : (o.design ? `<div class="rxl-logoph">LOGO</div>` : '');
     } else {
-      st += `font-size:${b.fs || 12}pt;font-weight:${b.b ? 700 : 400};font-style:${b.i ? 'italic' : 'normal'};text-align:${b.al || (dir === 'rtl' ? 'right' : 'left')};color:${b.col || '#000'};direction:${dir};`;
+      st += `font-size:${b.fs || 12}pt;font-weight:${b.b ? 700 : 400};font-style:${b.i ? 'italic' : 'normal'};text-align:${b.al || ((b.dr || dir) === 'rtl' ? 'right' : 'left')};color:${b.col || '#000'};direction:${b.dr || dir};${b.u ? 'text-decoration:underline;' : ''}${b.bg ? 'background:#fff;padding:0 1.5mm;' : ''}${RXL_FF[b.bf] ? 'font-family:' + RXL_FF[b.bf] + ';' : ''}${b.lh && kind !== 'list' ? 'line-height:' + b.lh + ';' : ''}`;
       if (kind === 'list' && o.doc) {   // مستند طبي: نص المستند يحلّ محل قائمة الأدوية بنفس الموضع والخط
         st += `line-height:${b.lh || 1.5};`; inner = `<div style="white-space:pre-wrap">${esc(o.doc.body || '')}</div>`;
       } else if (kind === 'list') {
@@ -98,7 +112,7 @@ function rxlRender(lay, T, lines, pat, ts, o) {
         st += `line-height:${b.lh || 1.5};`;
         inner = ls.map((l, i) => `<div style="margin-bottom:${b.gap == null ? 4 : b.gap}mm;break-inside:avoid">${b.num === 0 ? '' : (i + 1) + '. '}<b>${esc(l.name)}</b>${l.form ? ` <span style="font-size:.85em">${esc(l.form)}</span>` : ''}${rxPoso(l) ? `<div style="font-size:.88em;margin-inline-start:${b.num === 0 ? 0 : 1.4}em">${esc(rxPoso(l))}</div>` : ''}${l.note ? `<div style="font-size:.8em;font-style:italic;margin-inline-start:${b.num === 0 ? 0 : 1.4}em">${esc(l.note)}</div>` : ''}</div>`).join('');
       } else if (kind === 'free') {
-        inner = esc(b.txt || (o.design ? t('rxl_cust') : '')).replace(/\n/g, '<br>');
+        st += 'white-space:pre-wrap;'; inner = esc(b.txt || (o.design ? t('rxl_cust') : '')).replace(/\{(patient|age|date|clinic|doctor|spec|phone|address)\}/g, (x, k) => tok[k]);
       } else if (id === 'title' && o.doc) {
         inner = esc(o.doc.title || '');
       } else if (id === 'title') {
@@ -110,6 +124,11 @@ function rxlRender(lay, T, lines, pat, ts, o) {
       } else {
         inner = content[id] ? esc(content[id]) : (o.design ? `<span class="rxl-ph">${esc(rxlName(id))}</span>` : '');
       }
+    }
+    if (kind === 'list' && b.sk && !o.doc && inner) {   // خط مائل يملأ المساحة الفارغة بعد آخر دواء حتى y = b.skb فلا يمكن إضافة دواء بخط اليد بعد الطباعة
+      const bot = Math.min(lay.h, b.skb || (lay.h - 20)), H = Math.max(8, rxlNum(bot - b.y)), sw = rxlNum((b.skt || 0.35) * RXL_PXMM);
+      st += `height:${H}mm;display:flex;flex-direction:column;`;
+      inner = `<div style="flex:none">${inner}</div><div style="flex:1 1 0;min-height:0;position:relative"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><line x1="${b.skd === 'b' ? 100 : 0}" y1="100" x2="${b.skd === 'b' ? 0 : 100}" y2="0" stroke="${b.col || '#000'}" stroke-width="${sw}" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></div>`;
     }
     if (!inner && !o.design && kind !== 'rule') continue;
     parts.push(`<div class="rb${o.design && RXL.sel === id ? ' sel' : ''}" data-b="${id}" style="${st}">${inner}${o.design ? '<i class="rs"></i>' : ''}</div>`);
@@ -187,7 +206,7 @@ function rxlPanel() {
     <label class="rxl-f"><span>${esc(t('rxl_font'))}</span><select data-rl="ff">${[['', t('rxl_ff_def')], ['serif', t('rxl_ff_serif')], ['sans', t('rxl_ff_sans')], ['mono', t('rxl_ff_mono')]].map(g => `<option value="${g[0]}"${lay.ff === g[0] ? ' selected' : ''}>${g[1]}</option>`).join('')}</select></label></div>
     <label class="rxl-f"><span>🌐 ${esc(t('rxt_lang'))}</span><select data-rh="lang">${Object.keys(RXP_NAMES).map(k => `<option value="${k}"${rxlT().lang === k ? ' selected' : ''}>${RXP_NAMES[k]}</option>`).join('')}</select></label>
     <label class="rxl-f"><span>${esc(t('rxl_zoom'))}</span><input type="range" data-rl="zoom" min="0.3" max="1.5" step="0.05" value="${RXL.k}"></label></div>
-    <div class="rxl-sec"><b>${esc(t('rxl_blocks'))}</b><div class="rxl-chips">${RXL_IDS.filter(x => !/^(t\d|rule3)$/.test(x) || rxlMerge(lay, RXL.dir)[x].vis || x === id).map(x => `<button type="button" class="rxl-chip${x === id ? ' on' : ''}${rxlMerge(lay, RXL.dir)[x].vis ? '' : ' off'}" data-act="rxlSel" data-id="${x}">${esc(rxlName(x))}</button>`).join('')}</div>
+    <div class="rxl-sec"><b>${esc(t('rxl_blocks'))}</b><div class="rxl-chips">${RXL_IDS.filter(x => !RXL_EXTRA.test(x) || rxlMerge(lay, RXL.dir)[x].vis || x === id).map(x => `<button type="button" class="rxl-chip${x === id ? ' on' : ''}${rxlMerge(lay, RXL.dir)[x].vis ? '' : ' off'}" data-act="rxlSel" data-id="${x}">${esc(rxlName(x))}</button>`).join('')}</div>
     <div class="rxl-row"><button type="button" class="btn-action" data-act="rxlAdd" data-k="t">${esc(t('rxl_addt'))}</button><button type="button" class="btn-action" data-act="rxlAdd" data-k="r">${esc(t('rxl_addr'))}</button></div></div>`;
   const T = rxlT(), tin = (k, label) => `<label class="rxl-f"><span>${esc(label)}</span><input type="text" data-rh="${k}" maxlength="${k === 'address' ? 160 : k === 'phone' ? 60 : 120}" value="${esc(T[k])}"></label>`;
   let ct = '';
@@ -196,16 +215,18 @@ function rxlPanel() {
   else if (id === 'logo') ct = `<div class="rxl-row"><button type="button" class="btn-action btn-green" data-act="rxlLogoPick">＋ ${esc(t('rxl_logo_pick'))}</button>${T.logo ? `<button type="button" class="btn-action btn-red" data-act="rxlLogoDel">${esc(t('rxl_logo_rm'))}</button>` : ''}</div><input type="file" id="rxlLogoFile" accept="image/*" hidden>`;
   h += `<div class="rxl-sec rxl-selsec"><b>${esc(rxlName(id))}</b>${ct ? `<div class="rxl-sec rxl-ct"><b>${esc(t('rxl_content'))}</b>${ct}</div>` : ''}${chk('vis', t('rxl_show'), b.vis)}
     <div class="rxl-row">${num('x', t('rxl_x'), rxlNum(b.x), 0.5)}${num('y', t('rxl_y'), rxlNum(b.y), 0.5)}</div><div class="rxl-row">${num('w', t('rxl_bw'), rxlNum(b.w), 0.5, 3)}${kind === 'img' ? num('h', t('rxl_bh'), rxlNum(b.h || 24), 0.5, 3) : ''}</div>`;
-  if (kind === 'rule') h += `<div class="rxl-row">${num('th', t('rxl_th'), b.th || 0.5, 0.1, 0.1)}${chk('ds', t('rxl_ds'), b.ds)}</div><label class="rxl-f"><span>${esc(t('rxl_col'))}</span><input type="color" data-rl="col" value="${b.col || '#000000'}"></label>`;
+  if (kind === 'rule') h += `<div class="rxl-row">${num('th', t('rxl_th'), b.th || 0.5, 0.1, 0.1)}<label class="rxl-f"><span>${esc(t('rxl_stl'))}</span><select data-rl="st">${[['solid', 'rxl_st_solid'], ['dashed', 'rxl_st_dashed'], ['dotted', 'rxl_st_dotted'], ['double', 'rxl_st_double']].map(o2 => `<option value="${o2[0]}"${(b.st || (b.ds ? 'dashed' : 'solid')) === o2[0] ? ' selected' : ''}>${esc(t(o2[1]))}</option>`).join('')}</select></label></div><label class="rxl-f"><span>${esc(t('rxl_col'))}</span><input type="color" data-rl="col" value="${b.col || '#000000'}"></label>`;
   else if (kind !== 'img') {
     h += `<div class="rxl-row rxl-fsrow"><button type="button" class="btn-action" data-act="rxlFs" data-d="-1">A−</button>${num('fs', t('rxl_fs'), b.fs || 12, 0.5, 5)}<button type="button" class="btn-action" data-act="rxlFs" data-d="1">A＋</button></div>
-    <div class="rxl-row"><button type="button" class="btn-action rxl-tg${b.b ? ' on' : ''}" data-act="rxlTog" data-p="b"><b>B</b> ${esc(t('rxl_bold'))}</button><button type="button" class="btn-action rxl-tg${b.i ? ' on' : ''}" data-act="rxlTog" data-p="i"><i>I</i> ${esc(t('rxl_it'))}</button></div>
+    <div class="rxl-row"><button type="button" class="btn-action rxl-tg${b.b ? ' on' : ''}" data-act="rxlTog" data-p="b"><b>B</b> ${esc(t('rxl_bold'))}</button><button type="button" class="btn-action rxl-tg${b.i ? ' on' : ''}" data-act="rxlTog" data-p="i"><i>I</i> ${esc(t('rxl_it'))}</button><button type="button" class="btn-action rxl-tg${b.u ? ' on' : ''}" data-act="rxlTog" data-p="u"><u>U</u> ${esc(t('rxl_u'))}</button></div>
+    <div class="rxl-row"><label class="rxl-f"><span>${esc(t('rxl_dir'))}</span><select data-rl="dr">${[['', t('rxl_dir_auto')], ['rtl', 'RTL ←'], ['ltr', 'LTR →']].map(o2 => `<option value="${o2[0]}"${(b.dr || '') === o2[0] ? ' selected' : ''}>${esc(o2[1])}</option>`).join('')}</select></label><label class="rxl-f"><span>${esc(t('rxl_ffb'))}</span><select data-rl="bf">${[['', t('rxl_ff_def')], ['serif', t('rxl_ff_serif')], ['sans', t('rxl_ff_sans')], ['mono', t('rxl_ff_mono')]].map(o2 => `<option value="${o2[0]}"${(b.bf || '') === o2[0] ? ' selected' : ''}>${esc(o2[1])}</option>`).join('')}</select></label></div>
+    ${chk('bg', t('rxl_bg'), b.bg)}
     <div class="rxl-row">${[['left', 'rxl_al_l'], ['center', 'rxl_al_c'], ['right', 'rxl_al_r']].map(a => `<button type="button" class="btn-action rxl-tg${b.al === a[0] ? ' on' : ''}" data-act="rxlAl" data-v="${a[0]}">${esc(t(a[1]))}</button>`).join('')}</div>
     <div class="rxl-row"><label class="rxl-f"><span>${esc(t('rxl_col'))}</span><input type="color" data-rl="col" value="${b.col || '#000000'}"></label></div>`;
-    if (kind === 'free') h += `<label class="rxl-f"><span>${esc(t('rxl_txt'))}</span><textarea data-rl="txt" rows="3" maxlength="400">${esc(b.txt || '')}</textarea></label>`;
-    if (kind === 'list') h += `<div class="rxl-row">${num('lh', t('rxl_lh'), b.lh || 1.5, 0.1, 1)}${num('gap', t('rxl_gap'), b.gap == null ? 4 : b.gap, 0.5, 0)}</div>${chk('num', t('rxl_num'), b.num !== 0)}`;
+    if (kind === 'free') h += `<label class="rxl-f"><span>${esc(t('rxl_txt'))}</span><textarea data-rl="txt" rows="4" maxlength="1200">${esc(b.txt || '')}</textarea></label><div class="hint">${esc(t('rxl_tokens'))}</div><div class="rxl-row">${num('lh', t('rxl_lh'), b.lh || 1.2, 0.1, 1)}</div>`;
+    if (kind === 'list') h += `<div class="rxl-row">${num('lh', t('rxl_lh'), b.lh || 1.5, 0.1, 1)}${num('gap', t('rxl_gap'), b.gap == null ? 4 : b.gap, 0.5, 0)}</div>${chk('num', t('rxl_num'), b.num !== 0)}${chk('sk', t('rxl_sk'), b.sk)}${b.sk ? `<div class="rxl-row">${num('skb', t('rxl_skb'), rxlNum(b.skb || (lay.h - 20)), 1, 20)}${num('skt', t('rxl_skt'), b.skt || 0.35, 0.05, 0.1)}</div><label class="rxl-f"><span>${esc(t('rxl_skd'))}</span><select data-rl="skd"><option value="a"${b.skd !== 'b' ? ' selected' : ''}>${esc(t('rxl_skd_a'))}</option><option value="b"${b.skd === 'b' ? ' selected' : ''}>${esc(t('rxl_skd_b'))}</option></select></label>` : ''}`;
   }
-  if (/^(t\d|rule3)$/.test(id)) h += `<button type="button" class="btn-action btn-red" data-act="rxlRemove">${esc(t('rxl_remove'))}</button>`;
+  if (RXL_EXTRA.test(id)) h += `<button type="button" class="btn-action btn-red" data-act="rxlRemove">${esc(t('rxl_remove'))}</button>`;
   h += `</div><div class="hint">${esc(t('rxl_hint'))}</div>`;
   p.innerHTML = h;
 }
@@ -216,7 +237,7 @@ function rxlOpen() {
   m = document.createElement('div'); m.id = 'rxlModal'; m.className = 'modal-overlay active';
   m.innerHTML = `<div class="modal-card rxl-card"><div class="modal-head rxl-head"><h4>${esc(t('rxl_title'))}</h4><span class="rxl-hb"><button type="button" class="btn-action btn-ghost" data-act="rxlTest">${esc(t('rxl_test'))}</button><button type="button" class="btn-action" data-act="rxlSave">${esc(t('rxl_save'))}</button><button type="button" class="btn-action btn-ghost modal-x" data-act="rxlClose" aria-label="${esc(t('rxl_cancel'))}" title="${esc(t('rxl_cancel'))}">✕</button></span></div>
     <div class="rxl-body"><div class="rxl-stage" id="rxlStage">${rxlStageHTML()}</div><div class="rxl-panel" id="rxlPanel"></div></div>
-    <div class="rxl-foot"><button type="button" class="btn-action btn-ghost" data-act="rxlReset">${esc(t('rxl_reset'))}</button><button type="button" class="btn-action btn-ghost" data-act="rxlHeadReset">${esc(t('rxt_reset'))}</button><button type="button" class="btn-action btn-ghost" data-act="rxlClassic">${esc(t('rxl_classic'))}</button></div></div>`;
+    <div class="rxl-foot"><button type="button" class="btn-action btn-ghost" data-act="rxlReset">${esc(t('rxl_reset'))}</button><button type="button" class="btn-action btn-ghost" data-act="rxlHeadReset">${esc(t('rxt_reset'))}</button><button type="button" class="btn-action btn-green" data-act="rxlPreset">${esc(t('rxl_preset'))}</button><button type="button" class="btn-action btn-ghost" data-act="rxlClassic">${esc(t('rxl_classic'))}</button></div></div>`;
   document.body.appendChild(m); rxlPanel();
 }
 function rxlSelect(id) { RXL.sel = id; document.querySelectorAll('#rxlStage .rb').forEach(e => e.classList.toggle('sel', e.dataset.b === id)); rxlPanel(); }
@@ -231,7 +252,8 @@ function rxlInput(el) {
   if (k === 'ff') { lay.ff = el.value; rxlDraw(); return; }
   if (k === 'zoom') { RXL.k = Math.max(0.3, Math.min(1.5, n || 1)); rxlDraw(); return; }
   const b = rxlRaw();
-  if (k === 'vis' || k === 'ds' || k === 'num') { b[k] = el.checked ? 1 : 0; if (k === 'num' && el.checked) b.num = 1; if (k === 'vis') rxlPanel(); }
+  if (k === 'vis' || k === 'ds' || k === 'num' || k === 'bg' || k === 'sk') { b[k] = el.checked ? 1 : 0; if (k === 'num' && el.checked) b.num = 1; if (k === 'vis' || k === 'sk') rxlPanel(); }
+  else if (k === 'dr' || k === 'bf' || k === 'st' || k === 'skd') b[k] = el.value;
   else if (k === 'txt') b.txt = el.value;
   else if (k === 'col') b.col = el.value;
   else if (Number.isFinite(n)) b[k] = n;
@@ -280,6 +302,37 @@ async function rxlSaveNow(lay) {
   rxTplSet(Object.assign({}, h, { lay })); await rxTplFlush();
   if ($('#rxPaperTop')) { rxRenderPaperTop(); const lg = $('#rxLang'); if (lg) lg.value = rxTpl().lang; if (h.lang && typeof rxRenderList === 'function') { rxRenderList(); if (typeof rxFillLists === 'function') rxFillLists(); } }
 }
+
+/* قالب جاهز: ترويسة عيادة أسنان (شعار في الوسط، كتلة فرنسية يساراً وعربية يميناً، خطوط، تذييل). الإحداثيات لورقة A4 وتُقاس لأي حجم آخر. */
+function rxlPresetDental() {
+  const lay = RXL.lay, W = 210, H = 297, fx = lay.w / W, fy = lay.h / H, fs = Math.min(fx, fy), blocks = {};
+  const all = rxlDefault(W, H, 'ltr'); for (const id of RXL_IDS) blocks[id] = Object.assign({}, all[id], { vis: 0 });
+  const set = (id, o) => { blocks[id] = Object.assign({}, blocks[id], o, { vis: 1 }); };
+  const navy = '#1b2a4a';
+  set('rule1', { x: 6, y: 10, w: 198, th: 0.5 });
+  set('clinic', { x: 38, y: 7.2, w: 134, fs: 13, b: 1, al: 'center', bg: 1, dr: 'rtl' });
+  set('logo', { x: 79, y: 15, w: 52, h: 42 });
+  set('t1', { x: 10, y: 17, w: 64, fs: 11, b: 1, al: 'left', dr: 'ltr', col: navy, lh: 1.5, txt: 'Dr BEN MAAMAR\nMedecin Dentiste' });
+  set('rule3', { x: 10, y: 34, w: 30, th: 0.3, col: navy });
+  set('t2', { x: 10, y: 37, w: 64, fs: 11, b: 1, al: 'left', dr: 'ltr', col: navy, lh: 1.5, txt: 'Prothese - Blanchiment\nsoins – ODF - Rx RVG' });
+  set('rule4', { x: 10, y: 54, w: 30, th: 0.3, col: navy });
+  set('t3', { x: 10, y: 57, w: 64, fs: 11, b: 1, al: 'left', dr: 'ltr', col: navy, txt: 'Tel : 0797 38 87 83' });
+  set('t4', { x: 132, y: 17, w: 66, fs: 11, b: 1, al: 'center', dr: 'rtl', lh: 1.5, txt: 'الدكتور : بن معمر\nطبيب أسنان' });
+  set('t5', { x: 132, y: 34, w: 66, fs: 11, al: 'center', dr: 'rtl', lh: 1.5, txt: 'علاج أسنان واللثة – ترميم\nتركيب – تقويم – تبييض – أشعة' });
+  set('t6', { x: 132, y: 54, w: 66, fs: 11, b: 1, al: 'center', dr: 'rtl', lh: 1.5, txt: 'خلف ثانوية صديقي النوري\nبحي بلبيض - الجلفة' });
+  set('t7', { x: 132, y: 70, w: 66, fs: 10, al: 'right', dr: 'ltr', txt: 'Djelfa le : {date}' });
+  set('t8', { x: 10, y: 80, w: 190, fs: 11, b: 1, al: 'left', dr: 'ltr', txt: 'Nom et Prénom : {patient}                     Age : {age}' });
+  set('t9', { x: 10, y: 91, w: 190, fs: 14, b: 1, i: 1, u: 1, al: 'center', dr: 'ltr', txt: 'ORDONNANCE' });
+  set('list', { x: 10, y: 108, w: 190, fs: 13, lh: 1.5, gap: 4, num: 1, al: 'left', dr: 'ltr', sk: 1, skb: 274, skt: 0.35 });
+  set('rule2', { x: 8, y: 280, w: 194, th: 0.3, ds: 0, st: 'solid' });
+  set('rule5', { x: 8, y: 286, w: 194, th: 0.3 });
+  set('t10', { x: 75, y: 280.8, w: 60, fs: 10, al: 'center', dr: 'rtl', bg: 1, txt: 'الوقاية خير من العلاج' });
+  // قياس الإحداثيات إن لم تكن الورقة A4
+  for (const id of Object.keys(blocks)) { const b = blocks[id]; b.x = rxlNum(b.x * fx); b.w = rxlNum(b.w * fx); b.y = rxlNum(b.y * fy); if (b.h) b.h = rxlNum(b.h * fy); if (b.skb) b.skb = rxlNum(b.skb * fy); if (b.fs) b.fs = rxlNum(Math.max(6, b.fs * fs)); }
+  lay.blocks = blocks; lay.ff = 'serif'; RXL.head = Object.assign(RXL.head || {}, { clinic: 'عيادة الدكتور بن معمر لطب وجراحة الأسنان' });
+  RXL.sel = 'clinic'; RXL.dirty = true; rxlDraw(); rxlPanel();
+}
+
 Object.assign(ACT, {
   rxlOpen() { rxlOpen(); },
   rxlSel(el) { rxlSelect(el.dataset.id); },
@@ -288,10 +341,12 @@ Object.assign(ACT, {
   rxlTog(el) { const b = rxlRaw(), mg = rxlMerge(RXL.lay, RXL.dir)[RXL.sel], p = el.dataset.p; b[p] = mg[p] ? 0 : 1; RXL.dirty = true; rxlDraw(); rxlPanel(); },
   rxlAl(el) { rxlRaw().al = el.dataset.v; RXL.dirty = true; rxlDraw(); rxlPanel(); },
   rxlAdd(el) {
-    const ids = el.dataset.k === 'r' ? ['rule3'] : ['t1', 't2', 't3', 't4', 't5', 't6'], mg = rxlMerge(RXL.lay, RXL.dir), id = ids.find(x => !mg[x].vis); if (!id) return;
-    RXL.sel = id; const b = rxlRaw(); b.vis = 1; b.x = mg[id].x; b.y = rxlNum(RXL.lay.h / 2); if (id !== 'rule3') b.txt = t('rxl_cust'); RXL.dirty = true; rxlDraw(); rxlPanel();
+    const kind0 = rxlKind;
+    const ids = el.dataset.k === 'r' ? RXL_RULES.slice(2) : RXL_FREE, mg = rxlMerge(RXL.lay, RXL.dir), id = ids.find(x => !mg[x].vis); if (!id) return;
+    RXL.sel = id; const b = rxlRaw(); b.vis = 1; b.x = mg[id].x; b.y = rxlNum(RXL.lay.h / 2); if (kind0(id) === 'free') b.txt = t('rxl_cust'); RXL.dirty = true; rxlDraw(); rxlPanel();
   },
   rxlRemove() { rxlRaw().vis = 0; RXL.dirty = true; RXL.sel = 'clinic'; rxlDraw(); rxlPanel(); },
+  async rxlPreset() { if (!await appConfirm(t('rxl_preset_c'))) return; rxlPresetDental(); },
   async rxlReset() { if (!await appConfirm(t('rxl_reset_c'))) return; RXL.lay = rxlNew(RXL.lay.w, RXL.lay.h, RXL.dir); RXL.dirty = true; rxlDraw(); rxlPanel(); },
   async rxlClassic() { if (!await appConfirm(t('rxl_classic_c'))) return; await rxlSaveNow(null); const m = $('#rxlModal'); if (m) m.remove(); const r = $('#rxPaperTop'); if (r) rxRenderPaperTop(); toast(t('rxl_saved'), 'success'); },
   async rxlSave() { await rxlSaveNow(JSON.parse(JSON.stringify(RXL.lay))); const m = $('#rxlModal'); if (m) m.remove(); toast(t('rxl_saved'), 'success'); },

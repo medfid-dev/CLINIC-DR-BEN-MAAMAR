@@ -75,6 +75,12 @@ function rxSearch(q) {
     const score = (e.n.startsWith(nq) || e.a.startsWith(nq)) ? 0 : (nw.some(w => w.startsWith(w0)) || e.a.split(' ').some(w => w.startsWith(w0))) ? 1 : bw.some(w => w.startsWith(w0)) ? 2 : e.n.includes(w0) ? 3 : 4;
     out.push([score, e.n.length, e.r]);
   }
+  if (!out.length && words.length > 1) {   // لا بطاقة تضم كل الكلمات: (1) نتجاهل كلمات المقادير (625، 1g…) ثم (2) نعرض نتائج كل كلمة على حدة، فيظهر «xydol amoclan» بدواءَيه معاً
+    const txt = words.filter(w => !/^\d+(mg|g|ml|mcg|ui)?$/.test(w));
+    if (txt.length && txt.length < words.length) { const r1 = rxSearch(txt.join(' ')); if (r1.length) return r1; }
+    const seen = new Set(), u = []; for (const w of words) { if (w.length < 3 || /^\d+(mg|g|ml|mcg|ui)?$/.test(w)) continue; for (const r of rxSearch(w).slice(0, 12)) { if (!seen.has(r)) { seen.add(r); u.push(r); } } }
+    return u.slice(0, 50);
+  }
   return out.sort((x, y) => x[0] - y[0] || x[1] - y[1]).slice(0, 50).map(x => x[2]);
 }
 
@@ -140,15 +146,20 @@ function rxLogoFromFile(file) {
     const url = URL.createObjectURL(file), im = new Image();
     im.onload = () => {
       URL.revokeObjectURL(url);
-      /* نحافظ على الشفافية (PNG) قدر الإمكان: نصغّر الحجم تدريجياً قبل اللجوء إلى JPEG، لأن JPEG يلغي الشفافية ويُظهر خلفية حول الشعار */
+      /* جودة عالية للطباعة: كان الشعار يُصغَّر إلى 240px فقط فيظهر مموّهاً على الورقة؛ الآن حتى 1600px (ما يكفي لطباعة 300dpi على A5) بحدّ 480KB.
+         PNG يحفظ الشفافية؛ وإن لم يكن في الصورة شفافية يُفضَّل JPEG عالي الجودة (أصغر حجماً فيبقى بدقة أعلى). */
+      const LIM = 480000;
       const draw = (max, jpg) => {
         const k = Math.min(1, max / Math.max(im.width, im.height)), c = document.createElement('canvas'); c.width = Math.max(1, Math.round(im.width * k)); c.height = Math.max(1, Math.round(im.height * k));
-        const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height);
-        if (jpg) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .85); }
+        const g = c.getContext('2d'); g.imageSmoothingEnabled = true; g.imageSmoothingQuality = 'high'; g.drawImage(im, 0, 0, c.width, c.height);
+        if (jpg) { g.globalCompositeOperation = 'destination-over'; g.fillStyle = '#fff'; g.fillRect(0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .93); }
         return c.toDataURL('image/png');
       };
-      for (const max of [240, 200, 160, 128, 100, 80, 64]) { const d = draw(max, false); if (d.length <= 150000) return ok(d); }
-      for (const max of [240, 160, 100]) { const d = draw(max, true); if (d.length <= 150000) return ok(d); }
+      let alpha = false; try { const c = document.createElement('canvas'), q = Math.min(1, 200 / Math.max(im.width, im.height)); c.width = Math.max(1, Math.round(im.width * q)); c.height = Math.max(1, Math.round(im.height * q)); const g = c.getContext('2d'); g.drawImage(im, 0, 0, c.width, c.height); const px = g.getImageData(0, 0, c.width, c.height).data; for (let n = 3; n < px.length; n += 4) if (px[n] < 250) { alpha = true; break; } } catch (e) { alpha = true; }
+      const SZ = [1600, 1300, 1000, 800, 640, 512, 400, 320, 240, 160, 100, 64];
+      if (!alpha) for (const max of SZ) { const d = draw(max, true); if (d.length <= LIM) return ok(d); }
+      for (const max of SZ) { const d = draw(max, false); if (d.length <= LIM) return ok(d); }
+      for (const max of SZ.slice(4)) { const d = draw(max, true); if (d.length <= LIM) return ok(d); }
       no(new Error('big'));
     };
     im.onerror = () => { URL.revokeObjectURL(url); no(new Error('bad')); };

@@ -1662,3 +1662,5 @@ body.np-open .nav-tabs{visibility:hidden}
 #quotePrint .qtable th{background:#efefef!important;color:#000!important}
 #quotePrint .qtable th,#quotePrint .qtable td{border-bottom:calc(var(--b) * .25) solid #bbb}
 #quotePrint .qtag{background:#f3f3f3!important;color:#000!important}
+
+.tooth-btn.ro.seen{border:2px dashed var(--orange,#e08a2e)}.col-leg i.seen-i{background:transparent;border:2px dashed var(--orange,#e08a2e)}

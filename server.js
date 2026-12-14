@@ -310,7 +310,7 @@ function linesView(a, x) {
 }
 function archiveView(a, x) {
   const me = x && x.info.n.get(a.id);
-  return { id: a.id, name: a.name, birthYear: a.birthYear, age: ageOf(a), gender: a.gender, reason: a.reason, tooth: a.tooth, phone: a.phone, treatment: a.treatment, treatments: treatmentsOf(a), items: a.items || [], price: a.price == null ? null : a.price, paid: paidOf(a), remaining: remOf(a), payments: paysView(a, x), ...(x ? (() => { const sp = sessIndex(x).get(a.id) || [], sk = r2(sp.reduce((y, p) => y + (+p.amt || 0), 0)); return { sessPays: sp, sessPaid: sk, sessDue: r2(sk + remOf(a)) }; })() : {}), ...(x ? { n: me ? me.n : null, wallet: wbal(x.c, patKey(a)), vc: (x.vcm || (x.vcm = visitCountMap(x.c))).get(patKey(a)) || 0 } : {}), followUp: !!a.followUp, lines: linesView(a, x), teeth: a.teeth || [], notes: a.notes || '', ...(a.complaint ? { complaint: a.complaint } : {}), ...(a.diag ? { diag: a.diag } : {}), ...(a.vitals ? { vitals: a.vitals } : {}), rx: a.rx || [], rxHead: a.rxHead || null, docs: a.docs || [], ...regOf(a), createdAt: a.createdAt, finishedAt: a.finishedAt, waitMin: a.waitMin, durationMin: a.durationMin, images: (a.images || []).map(i => i.id) };
+  return { id: a.id, name: a.name, birthYear: a.birthYear, age: ageOf(a), gender: a.gender, reason: a.treatment || a.reason, regReason: a.reason, tooth: a.tooth, phone: a.phone, treatment: a.treatment, treatments: treatmentsOf(a), items: a.items || [], price: a.price == null ? null : a.price, paid: paidOf(a), remaining: remOf(a), payments: paysView(a, x), ...(x ? (() => { const sp = sessIndex(x).get(a.id) || [], sk = r2(sp.reduce((y, p) => y + (+p.amt || 0), 0)); return { sessPays: sp, sessPaid: sk, sessDue: r2(sk + remOf(a)) }; })() : {}), ...(x ? { n: me ? me.n : null, wallet: wbal(x.c, patKey(a)), vc: (x.vcm || (x.vcm = visitCountMap(x.c))).get(patKey(a)) || 0 } : {}), followUp: !!a.followUp, lines: linesView(a, x), teeth: a.teeth || [], notes: a.notes || '', ...(a.complaint ? { complaint: a.complaint } : {}), ...(a.diag ? { diag: a.diag } : {}), ...(a.vitals ? { vitals: a.vitals } : {}), rx: a.rx || [], rxHead: a.rxHead || null, docs: a.docs || [], ...regOf(a), createdAt: a.createdAt, finishedAt: a.finishedAt, waitMin: a.waitMin, durationMin: a.durationMin, images: (a.images || []).map(i => i.id) };
 }
 function nextTicketNo(c) {
   const d = new Date().toLocaleDateString('en-CA');
@@ -561,13 +561,13 @@ function cleanBasket(a) {
 function cleanTpl(b) {
   b = b && typeof b === 'object' ? b : {}; const o = {};
   for (const [k, n] of [['clinic', 120], ['doctor', 120], ['spec', 120], ['phone', 60], ['address', 160]]) o[k] = b[k] == null ? null : str(b[k], n);
-  o.logo = typeof b.logo === 'string' && b.logo.length <= 160000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.logo) ? b.logo : '';
+  o.logo = typeof b.logo === 'string' && b.logo.length <= 520000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.logo) ? b.logo : '';
   o.lang = ['ar', 'fr', 'en'].includes(b.lang) ? b.lang : 'ar';
   const lay = cleanLay(b.lay); if (lay) o.lay = lay;
   return o;
 }
 /* تخطيط الوصفة المخصّص (مواضع بالمليمتر وأحجام الخطوط). null = التخطيط الافتراضي */
-const RX_BLOCKS = ['logo', 'clinic', 'doctor', 'spec', 'contact', 'date', 'patient', 'age', 'title', 'list', 'sign', 'rule1', 'rule2', 'rule3', 't1', 't2', 't3', 't4', 't5', 't6'];
+const RX_BLOCKS = ['logo', 'clinic', 'doctor', 'spec', 'contact', 'date', 'patient', 'age', 'title', 'list', 'sign', ...Array.from({ length: 12 }, (_, i) => 'rule' + (i + 1)), ...Array.from({ length: 30 }, (_, i) => 't' + (i + 1))];
 function cleanLay(l) {
   if (!l || typeof l !== 'object' || !l.blocks || typeof l.blocks !== 'object') return null;
   const n = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : d; };
@@ -583,10 +583,19 @@ function cleanLay(l) {
     if (b.b) r.b = 1;
     if (b.i) r.i = 1;
     if (b.ds) r.ds = 1;
+    if (b.u) r.u = 1;
+    if (b.sk) r.sk = 1;
+    if (b.skb != null) r.skb = n(b.skb, 0, 450, 0);
+    if (b.skt != null) r.skt = n(b.skt, 0.1, 5, 0.35);
+    if (b.skd === 'b') r.skd = 'b';
+    if (b.bg) r.bg = 1;
+    if (['rtl', 'ltr'].includes(b.dr)) r.dr = b.dr;
+    if (['serif', 'sans', 'mono'].includes(b.bf)) r.bf = b.bf;
+    if (['solid', 'dashed', 'dotted', 'double'].includes(b.st)) r.st = b.st;
     if (b.num === 0 || b.num === false) r.num = 0;
     if (['left', 'center', 'right'].includes(b.al)) r.al = b.al;
     if (typeof b.col === 'string' && /^#[0-9a-fA-F]{6}$/.test(b.col)) r.col = b.col;
-    if (typeof b.txt === 'string') r.txt = str(b.txt, 400);
+    if (typeof b.txt === 'string') r.txt = str(b.txt, 1200);
     o.blocks[id] = r;
   }
   return o;
@@ -674,7 +683,7 @@ function statsFor(c, d0, d1, tz) {
   for (const r of rs) {
     const g = gender[r.gender === 'أنثى' ? 'أنثى' : 'ذكر']; g.visits++; g.billed = r2(g.billed + dueOf(r));
     const age = loc(r.finishedAt).getUTCFullYear() - r.birthYear, band = ages.find(z => age >= z.from && age <= z.to) || ages[ages.length - 1]; band.visits++; band.billed = r2(band.billed + dueOf(r));
-    bump(reasons, r.reason || 'استشارة وطوارئ', () => ({ name: r.reason || 'استشارة وطوارئ', visits: 0 })).visits++;
+    for (const rn of (r.treatment || r.treatments ? treatmentsOf(r) : [r.reason || 'استشارة وطوارئ'])) bump(reasons, rn, () => ({ name: rn, visits: 0 })).visits++;   // سبب الزيارة = ما حدّده الطبيب في المعاينة لا ما سجّلته الممرضة
   }
 
   /* الأسنان: لكل سن، ولكل نوع، والفك، والدائمة/اللبنية */
@@ -1074,7 +1083,11 @@ async function api(req, res, url) {
       apptItems = dueAll.map(x => ({ treatment: str(x.treatment, 40), tooth: str(x.tooth, 40) })).slice(0, 6);
       v = validatePatient({ name: ap.name, birthYear: ap.birthYear, phone: ap.phone, gender: prev ? prev.gender : '', reason: ap.treatment, tooth: [...new Set(dueAll.flatMap(x => String(x.tooth || '').match(/\d{2}/g) || []))].join(' ') || ap.tooth });
       if (v && c.patients.some(p => patKey(p) === patKey(v))) throw httpErr(409, 'already_registered');
-    } else v = validatePatient(body);
+    } else {
+      v = validatePatient(body);
+      /* تسجيل عادي (ممرضة/طبيب/خارج أيام المواعيد): مواعيد المريض المستحقة تُحمَل معه إلى المعاينة بالمطابقة الموحَّدة للاسم (patKey)، فتفتح المعاينة بعلاجها وسنّها لا بـ«استشارة» */
+      if (v) { const dueAll = apptsView(c).filter(x => patKey(x) === patKey(v) && x.date <= apptClock(c).day); if (dueAll.length) apptItems = dueAll.map(x => ({ treatment: str(x.treatment, 40), tooth: str(x.tooth, 40) })).slice(0, 6); }
+    }
     if (!v) throw httpErr(400, 'invalid_input');
     if (a.role === 'nurse' && !scheduleOpen(c)) throw httpErr(403, 'registration_closed');
     if (c.patients.length >= 500) throw httpErr(429, 'limit');
@@ -1159,7 +1172,7 @@ async function api(req, res, url) {
         delete entry.teeth; delete entry.tooth; if (tts.length) { entry.teeth = tts; entry.tooth = tts.join(' '); } else entry.tooth = pt.tooth;
         c.patients = c.patients.filter(z => z !== pt); c.archive.unshift(entry);
         /* مواعيد الحصص القادمة: يُحذف موعد البنود المنجَزة اليوم، ثم يُنشأ موعد لكل بند تبقّت له حصص */
-        { const today = cleanDate(b.today) || new Date(t).toISOString().slice(0, 10), pl = pricesOf(c).list; c.appts = (c.appts || []).filter(x => !(x.k === k && (x.date <= today || lines.some(l => l.plan === x.plan) || (x.solo && lines.some(l => l.treatment === x.treatment)))));   // المريض حضر وأنهى معاينته: يُحذف من المواعيد كل موعد حلّ له (حتى لو لم يتابع نفس الخطة)
+        { const today = cleanDate(b.today) || apptClock(c, t).day, pl = pricesOf(c).list; c.appts = (c.appts || []).filter(x => !(x.k === k && (lines.some(l => l.plan === x.plan) || (x.solo && lines.some(l => l.treatment === x.treatment)))));   // يُحذف فقط موعد البند الذي أُنجز اليوم؛ موعد خطة/علاج لم يُنجَز يبقى في القائمة حتى يُنجَز أو يُحذف يدوياً
           for (const l of lines) if (l.ortho && l.no < l.sessions) l.ortho.next = addDays(today, gaps.get(l.plan) != null ? gaps.get(l.plan) : (pl[l.treatment] && pl[l.treatment].gap != null) ? pl[l.treatment].gap : DEF_GAP);
           for (const l of lines) if (l.no < l.sessions) c.appts.push({ id: rid(5), plan: l.plan, k, name: pt.name, birthYear: pt.birthYear, phone: pt.phone || '', tooth: l.teeth ? l.teeth.join(' ') : l.tooth, treatment: l.treatment, date: addDays(today, gaps.get(l.plan) != null ? gaps.get(l.plan) : (pl[l.treatment] && pl[l.treatment].gap != null) ? pl[l.treatment].gap : DEF_GAP) });
           for (const n of (Array.isArray(b.next) ? b.next : []).slice(0, 3)) {   // موعد حصة لعلاج آخر (اختياري): { treatment, tooth, gap }
@@ -1184,7 +1197,7 @@ async function api(req, res, url) {
         if (w > 0) { const left = allocPay(c, k, entry, w, t, entry.id, 'w'); wMove(c, k, 'use', r2(w - left), t, { vid: entry.id }); }
         const extra = allocPay(c, k, entry, cash, t, entry.id); if (extra > 0) wMove(c, k, 'dep', extra, t, { vid: entry.id }); }
       c.patients = c.patients.filter(z => z !== pt); c.archive.unshift(entry);
-      { const k2 = patKey(pt), td = cleanDate(b.today) || new Date(t).toISOString().slice(0, 10); c.appts = (c.appts || []).filter(x => !(x.k === k2 && x.date <= td)); }   // مسار بلا خطة: حذف مواعيد المريض المستحقة
+      { const k2 = patKey(pt), td = cleanDate(b.today) || apptClock(c, t).day; c.appts = (c.appts || []).filter(x => !(x.k === k2 && x.date <= td)); }   // مسار بلا خطة: حذف مواعيد المريض المستحقة
       broadcast(c, { to: 'nurse', exclude: a.key, data: { type: 'finish', name: pt.name } }, [pt.ticket]);
       return send(res, 200, archiveView(entry, { c, info: visitInfo(c) }));
     }
@@ -1312,7 +1325,7 @@ async function api(req, res, url) {
     const a = authOf(req, ['doctor']), c = a.clinic, ap = (c.appts || []).find(x => x.id === mt[1]); if (!ap) throw httpErr(404, 'not_found');
     if (m === 'DELETE') c.appts = c.appts.filter(x => x !== ap);
     else { const b = await readJSON(req), d = b.date !== undefined ? cleanDate(b.date) : (Number.isInteger(b.delta) && Math.abs(b.delta) <= 365 ? addDays(ap.date, b.delta) : null); if (!d) throw httpErr(400, 'invalid_input'); ap.date = d; }
-    broadcast(c); return send(res, 200, { ok: true });
+    save(); broadcast(c); return send(res, 200, { ok: true });
   }
   mt = p.match(/^\/api\/plans\/([a-f0-9]{10})\/sessions$/);
   if (m === 'POST' && mt) {
@@ -1362,7 +1375,7 @@ async function api(req, res, url) {
 
   /* الوصفات: السلة وقاعدة الأدوية المستوردة (طبيب فقط) */
   if (p === '/api/rx' && m === 'GET') { const a = authOf(req, ['doctor']); return send(res, 200, { basket: a.clinic.rxBasket || [], drugs: a.clinic.rxDrugs || [], template: a.clinic.rxTpl || null, docTpls: a.clinic.rxDocs || null }); }
-  if (p === '/api/rx/template' && m === 'PUT') { const a = authOf(req, ['doctor']); rate('rxt:' + a.key, 60, 6e4); const b = await readJSON(req, 400e3); a.clinic.rxTpl = cleanTpl(b); save(); return send(res, 200, a.clinic.rxTpl); }
+  if (p === '/api/rx/template' && m === 'PUT') { const a = authOf(req, ['doctor']); rate('rxt:' + a.key, 60, 6e4); const b = await readJSON(req, 900e3); a.clinic.rxTpl = cleanTpl(b); save(); return send(res, 200, a.clinic.rxTpl); }
   if (p === '/api/rx/docs' && m === 'PUT') { const a = authOf(req, ['doctor']); rate('rxdoc:' + a.key, 60, 6e4); const b = await readJSON(req, 400e3); a.clinic.rxDocs = cleanDocTpl(b.items); save(); return send(res, 200, a.clinic.rxDocs); }
   if (p === '/api/rx/basket' && m === 'PUT') {
     const a = authOf(req, ['doctor']); rate('rx:' + a.key, 120, 6e4); const b = await readJSON(req, 400e3);
