@@ -39,6 +39,21 @@ Object.assign(L.en, {
   rxlb_t1: 'Free text 1', rxlb_t2: 'Free text 2', rxlb_t3: 'Free text 3', rxlb_t4: 'Free text 4', rxlb_t5: 'Free text 5', rxlb_t6: 'Free text 6'
 });
 
+Object.assign(L.ar, { set_rxl: 'تخطيط الوصفة الطبية', set_rxl_sub: 'صمّم الترويسة والشعار ومواضع الأدوية والتوقيع وحجم الورق', set_rxl_btn: 'فتح المصمّم', rxpv_set: 'نافذة تعديل البيانات قبل الطباعة', rxpv_set_sub: 'الاسم واللقب وتاريخ الوصفة وتاريخ الميلاد', rxpv_title: '🖨️ بيانات الوصفة قبل الطباعة', rxpv_hint: 'التعديل هنا للطباعة فقط ولا يغيّر ملف المريض.', rxpv_name: 'الاسم واللقب', rxpv_date: 'تاريخ الوصفة', rxpv_birth: 'تاريخ الميلاد (السنة أو التاريخ الكامل)', rxpv_birth_ph: '1990 أو 14/05/1990', rxpv_print: 'طباعة', rxpv_cancel: 'إلغاء', rxpv_bad: 'تاريخ الميلاد غير صحيح — اكتب السنة أو التاريخ كاملاً مثل 14/05/1990' });
+Object.assign(L.en, { set_rxl: 'Prescription layout', set_rxl_sub: 'Design the header, logo, drug list, signature and paper size', set_rxl_btn: 'Open designer', rxpv_set: 'Edit details before printing', rxpv_set_sub: 'Full name, prescription date and date of birth', rxpv_title: '🖨️ Prescription details before printing', rxpv_hint: 'Changes here apply to this print only and do not alter the patient file.', rxpv_name: 'Full name', rxpv_date: 'Prescription date', rxpv_birth: 'Date of birth (year or full date)', rxpv_birth_ph: '1990 or 14/05/1990', rxpv_print: 'Print', rxpv_cancel: 'Cancel', rxpv_bad: 'Invalid date of birth — enter the year or a full date like 14/05/1990' });
+/* بطاقة في الإعدادات (للطبيب) تفتح المصمّم مباشرة دون المرور بنافذة الوصفة */
+function rxlInjectSettings() {
+  if (!S.me || S.me.role !== 'doctor') return;
+  $$('#doctorScreen .settings-container-box').forEach(box => {
+    if ($('[data-act="rxlOpenSet"]', box)) return;
+    const el = document.createElement('div'); el.className = 'settings-card doc-only';
+    el.innerHTML = `<div class="settings-item"><div><strong data-i18n="set_rxl"></strong><div class="hint" data-i18n="set_rxl_sub"></div></div><button type="button" class="btn-action btn-green" data-act="rxlOpenSet">🎨 <span data-i18n="set_rxl_btn"></span></button></div><div class="settings-item"><div><strong data-i18n="rxpv_set"></strong><div class="hint" data-i18n="rxpv_set_sub"></div></div><label class="toggle-switch"><input type="checkbox" class="rxPvToggle"><span class="slider"></span></label></div>`;
+    const ap = $('[data-m="set_apptModal"]', box), host = ap && ap.closest('.settings-card');
+    if (host) host.insertAdjacentElement('afterend', el); else box.appendChild(el);
+  });
+  $$('.rxPvToggle').forEach(i => { i.checked = rxpvOn(); });
+}
+
 const RXL_BASE = ['logo', 'clinic', 'doctor', 'spec', 'contact', 'date', 'patient', 'age', 'title', 'list', 'sign'];
 const RXL_RULES = Array.from({ length: 12 }, (_, i) => 'rule' + (i + 1)), RXL_FREE = Array.from({ length: 30 }, (_, i) => 't' + (i + 1));
 const RXL_IDS = [...RXL_BASE, ...RXL_RULES, ...RXL_FREE];
@@ -104,13 +119,14 @@ function rxlRender(lay, T, lines, pat, ts, o) {
       st += `height:${b.h || 24}mm;`;
       inner = T.logo ? `<img src="${esc(T.logo)}" alt="" style="width:100%;height:100%;object-fit:contain;display:block">` : (o.design ? `<div class="rxl-logoph">LOGO</div>` : '');
     } else {
-      st += `font-size:${b.fs || 12}pt;font-weight:${b.b ? 700 : 400};font-style:${b.i ? 'italic' : 'normal'};text-align:${b.al || ((b.dr || dir) === 'rtl' ? 'right' : 'left')};color:${b.col || '#000'};direction:${b.dr || dir};${b.u ? 'text-decoration:underline;' : ''}${b.bg ? 'background:#fff;padding:0 1.5mm;' : ''}${RXL_FF[b.bf] ? 'font-family:' + RXL_FF[b.bf] + ';' : ''}${b.lh && kind !== 'list' ? 'line-height:' + b.lh + ';' : ''}`;
+      st += `font-size:${rxlNum((b.fs || 12) * (kind === 'list' && o.fk ? o.fk : 1))}pt;font-weight:${b.b ? 700 : 400};font-style:${b.i ? 'italic' : 'normal'};text-align:${b.al || ((b.dr || dir) === 'rtl' ? 'right' : 'left')};color:${b.col || '#000'};direction:${b.dr || dir};${b.u ? 'text-decoration:underline;' : ''}${b.bg ? 'background:#fff;padding:0 1.5mm;' : ''}${RXL_FF[b.bf] ? 'font-family:' + RXL_FF[b.bf] + ';' : ''}${b.lh && kind !== 'list' ? 'line-height:' + b.lh + ';' : ''}`;
       if (kind === 'list' && o.doc) {   // مستند طبي: نص المستند يحلّ محل قائمة الأدوية بنفس الموضع والخط
         st += `line-height:${b.lh || 1.5};`; inner = `<div style="white-space:pre-wrap">${esc(o.doc.body || '')}</div>`;
       } else if (kind === 'list') {
         const ls = lines && lines.length ? lines : (o.design ? [{ name: 'Amoxicilline 1g', form: 'cp', dose: '1 cp', freq: '3x/j', dur: '7 j', note: '' }, { name: 'Paracétamol 500mg', form: '', dose: '1 cp', freq: 'si douleur', dur: '3 j', note: '' }] : []);
         st += `line-height:${b.lh || 1.5};`;
-        inner = ls.map((l, i) => `<div style="margin-bottom:${b.gap == null ? 4 : b.gap}mm;break-inside:avoid">${b.num === 0 ? '' : (i + 1) + '. '}<b>${esc(l.name)}</b>${l.form ? ` <span style="font-size:.85em">${esc(l.form)}</span>` : ''}${rxPoso(l) ? `<div style="font-size:.88em;margin-inline-start:${b.num === 0 ? 0 : 1.4}em">${esc(rxPoso(l))}</div>` : ''}${l.note ? `<div style="font-size:.8em;font-style:italic;margin-inline-start:${b.num === 0 ? 0 : 1.4}em">${esc(l.note)}</div>` : ''}</div>`).join('');
+        const s0 = o.slice ? o.slice[0] : 0, ls2 = o.slice ? ls.slice(o.slice[0], o.slice[1]) : ls;
+        inner = ls2.map((l, i) => `<div style="margin-bottom:${b.gap == null ? 4 : b.gap}mm;break-inside:avoid">${b.num === 0 ? '' : (s0 + i + 1) + '. '}<b>${esc(l.name)}</b>${l.form ? ` <span style="font-size:.85em">${esc(l.form)}</span>` : ''}${rxPoso(l) ? `<div style="font-size:.88em;margin-inline-start:${b.num === 0 ? 0 : 1.4}em">${esc(rxPoso(l))}</div>` : ''}${l.note ? `<div style="font-size:.8em;font-style:italic;margin-inline-start:${b.num === 0 ? 0 : 1.4}em">${esc(l.note)}</div>` : ''}</div>`).join('');
       } else if (kind === 'free') {
         st += 'white-space:pre-wrap;'; inner = esc(b.txt || (o.design ? t('rxl_cust') : '')).replace(/\{(patient|age|date|clinic|doctor|spec|phone|address)\}/g, (x, k) => tok[k]);
       } else if (id === 'title' && o.doc) {
@@ -125,7 +141,7 @@ function rxlRender(lay, T, lines, pat, ts, o) {
         inner = content[id] ? esc(content[id]) : (o.design ? `<span class="rxl-ph">${esc(rxlName(id))}</span>` : '');
       }
     }
-    if (kind === 'list' && b.sk && !o.doc && inner) {   // خط مائل يملأ المساحة الفارغة بعد آخر دواء حتى y = b.skb فلا يمكن إضافة دواء بخط اليد بعد الطباعة
+    if (kind === 'list' && b.sk && !o.doc && !o.noSk && !o.measure && inner) {   // خط مائل يملأ المساحة الفارغة بعد آخر دواء حتى y = b.skb فلا يمكن إضافة دواء بخط اليد بعد الطباعة
       const bot = Math.min(lay.h, b.skb || (lay.h - 20)), H = Math.max(8, rxlNum(bot - b.y)), sw = rxlNum((b.skt || 0.35) * RXL_PXMM);
       st += `height:${H}mm;display:flex;flex-direction:column;`;
       inner = `<div style="flex:none">${inner}</div><div style="flex:1 1 0;min-height:0;position:relative"><svg viewBox="0 0 100 100" preserveAspectRatio="none" style="position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible"><line x1="${b.skd === 'b' ? 100 : 0}" y1="100" x2="${b.skd === 'b' ? 0 : 100}" y2="0" stroke="${b.col || '#000'}" stroke-width="${sw}" vector-effect="non-scaling-stroke" stroke-linecap="round"/></svg></div>`;
@@ -138,20 +154,62 @@ function rxlRender(lay, T, lines, pat, ts, o) {
   return `<div class="rxl${o.design ? ' rxl-dz' : ''}" style="width:${lay.w}mm;height:${lay.h - (o.design ? 0 : 1)}mm;${ff}${z}">${parts.join('')}</div>`;
 }
 
+
+/* ---------- ملاءمة الأدوية: صفحة واحدة بتصغير محدود، وإلا صفحة ثانية بالخط الكامل ---------- */
+/*PLAN-START*/
+function rxlPlanPages(n, measure, avail, steps, gapPx) {
+  if (!n) return [{ s: 0, e: 0, fk: 1, last: true }];
+  for (const k of steps) { if (measure(k).total <= avail) return [{ s: 0, e: n, fk: k, last: true }]; }
+  const items = measure(1).items, pages = []; let s = 0, acc = 0;
+  for (let i = 0; i < n; i++) {
+    const h = items[i];
+    if (i > s && acc + h - (gapPx || 0) > avail) { pages.push({ s, e: i, fk: 1, last: false }); s = i; acc = 0; }
+    acc += h;
+  }
+  pages.push({ s, e: n, fk: 1, last: true }); return pages;
+}
+/*PLAN-END*/
+function rxlListBottom(lay, dir) {
+  const B = rxlMerge(lay, dir), l = B.list; let bot = lay.h - 8;
+  if (l.sk && l.skb) bot = Math.min(bot, l.skb);
+  for (const id of RXL_IDS) { if (id === 'list') continue; const b = B[id]; if (b.vis && b.y > l.y + 6) bot = Math.min(bot, b.y - 1.5); }
+  return bot;
+}
+function rxlPages(lay, T, lines, pat, ts) {
+  const n = lines ? lines.length : 0, one = [{ s: 0, e: n, fk: 1, last: true }];
+  if (n < 2 || typeof document === 'undefined' || !document.body) return one;
+  const l = rxlMerge(lay, T.L.dir).list; if (!l.vis) return one;
+  const avail = (rxlListBottom(lay, T.L.dir) - l.y) * RXL_PXMM; if (avail < 60) return one;
+  const gapPx = (l.gap == null ? 4 : l.gap) * RXL_PXMM, fs = l.fs || 12;
+  const steps = [1, 0.95, 0.9, 0.85].filter(k => k === 1 || fs * k >= 10);   // لا يُصغَّر الخط تحت 10pt فيبقى مقروءاً
+  const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-99999px;top:0;visibility:hidden;pointer-events:none'; document.body.appendChild(host);
+  const measure = k => {
+    host.innerHTML = rxlRender(lay, T, lines, pat, ts, { fk: k, measure: true });
+    const rb = host.querySelector('.rb[data-b="list"]'), items = rb ? Array.from(rb.children).map(c => c.offsetHeight + gapPx) : [];
+    return { items, total: items.reduce((a, x) => a + x, 0) - gapPx };
+  };
+  try { const r = rxlPlanPages(n, measure, avail, steps, gapPx); return r.length ? r : one; } catch (e) { return one; } finally { host.remove(); }
+}
+function rxlPagesHTML(lay, T, lines, pat, ts, o, sep) {
+  const pg = rxlPages(lay, T, lines, pat, ts);
+  return { n: pg.length, html: pg.map(p => rxlRender(lay, T, lines, pat, ts, Object.assign({}, o, { slice: [p.s, p.e], fk: p.fk, noSk: !p.last }))).join(sep || '') };
+}
+
 /* ---------- ربط مع rx.js: القالب، العرض، الطباعة ---------- */
 const _rxTpl = rxTpl, _rxDocHTML = rxDocHTML, _rxModalHTML = rxModalHTML, _rxPrintDoc = rxPrintDoc;
 rxTpl = function (h) { const r = _rxTpl(h); r.lay = (RX.tpl || {}).lay || null; return r; };
 rxDocHTML = function (lines, pat, ts, head) {
   const T = rxTpl(head); if (!T.lay) return _rxDocHTML(lines, pat, ts, head);
-  return rxlRender(T.lay, T, lines, pat, ts, { zoom: true });
+  return rxlPagesHTML(T.lay, T, lines, pat, ts, { zoom: true }, '<div style="height:10px"></div>').html;
 };
 rxPrintDoc = function (lines, pat, ts, head, layOverride, doc) {
   const T = rxTpl(head), lay = layOverride || T.lay;
   if (!lay) return _rxPrintDoc(lines, pat, ts, head);
   if (!doc && (!lines || !lines.length)) return toast(t('rx_empty'), 'info');
   let box = $('#rxPrint'); if (!box) { box = document.createElement('div'); box.id = 'rxPrint'; document.body.appendChild(box); }
-  box.innerHTML = rxlRender(lay, T, lines, pat, ts, doc ? { doc } : undefined);
-  let st = $('#rxPageSt'); if (st) st.remove(); st = document.createElement('style'); st.id = 'rxPageSt'; st.textContent = `@page{size:${lay.w}mm ${lay.h}mm;margin:0}@media print{html,body{width:${lay.w}mm!important;height:${lay.h}mm!important;margin:0!important;padding:0!important;overflow:hidden!important}}`; document.head.appendChild(st);
+  const pgs = doc ? null : rxlPagesHTML(lay, T, lines, pat, ts, {}), multi = !!pgs && pgs.n > 1;
+  box.innerHTML = doc ? rxlRender(lay, T, lines, pat, ts, { doc }) : pgs.html;
+  let st = $('#rxPageSt'); if (st) st.remove(); st = document.createElement('style'); st.id = 'rxPageSt'; st.textContent = `@page{size:${lay.w}mm ${lay.h}mm;margin:0}@media print{html,body{width:${lay.w}mm!important;margin:0!important;padding:0!important;${multi ? 'height:auto!important;overflow:visible!important;' : `height:${lay.h}mm!important;overflow:hidden!important;`}}#rxPrint .rxl{break-after:page;page-break-after:always}#rxPrint .rxl:last-child{break-after:auto;page-break-after:auto}}`; document.head.appendChild(st);
   document.body.classList.add('print-rx', 'print-rxl');
   const done = () => { document.body.classList.remove('print-rx', 'print-rxl'); const s = $('#rxPageSt'); if (s) s.remove(); window.removeEventListener('afterprint', done); };
   window.addEventListener('afterprint', done);
@@ -170,11 +228,11 @@ rxModalHTML = function () {
 
 /* ---------- معاينة الوصفة الأولية تعكس التخطيط المحفوظ (بدل الترويسة الثابتة) ---------- */
 const _rxPaperTopHTML = rxPaperTopHTML, _rxRenderPaperTop = rxRenderPaperTop, _rxRenderList = rxRenderList;
-function rxlPrevInner(T) { return rxlRender(T.lay, T, typeof rxLines === 'function' ? rxLines() : [], { name: (RX.pat || {}).name, birthYear: (RX.pat || {}).birthYear }, Date.now(), {}); }
+function rxlPrevInner(T) { return rxlPagesHTML(T.lay, T, typeof rxLines === 'function' ? rxLines() : [], { name: (RX.pat || {}).name, birthYear: (RX.pat || {}).birthYear }, Date.now(), {}, '<div style="height:8px"></div>').html; }
 function rxlPrevFit() {
   const box = $('#rxLayPrev .rxl-prev-box'), r = box && box.firstElementChild, T = rxTpl(); if (!r || !T.lay) return;
   const w = box.clientWidth; if (!w) { requestAnimationFrame(rxlPrevFit); return; }
-  r.style.zoom = Math.min(1, (w - 2) / (T.lay.w * RXL_PXMM)).toFixed(3);
+  const z = Math.min(1, (w - 2) / (T.lay.w * RXL_PXMM)).toFixed(3); box.querySelectorAll('.rxl').forEach(x => { x.style.zoom = z; });
 }
 function rxlPrevUpdate() { const box = $('#rxLayPrev .rxl-prev-box'), T = rxTpl(); if (!box || !T.lay) return; box.innerHTML = rxlPrevInner(T); rxlPrevFit(); }
 rxPaperTopHTML = function () {
@@ -310,18 +368,15 @@ function rxlPresetDental() {
   const set = (id, o) => { blocks[id] = Object.assign({}, blocks[id], o, { vis: 1 }); };
   const navy = '#1b2a4a';
   set('rule1', { x: 6, y: 10, w: 198, th: 0.5 });
-  set('clinic', { x: 38, y: 7.2, w: 134, fs: 13, b: 1, al: 'center', bg: 1, dr: 'rtl' });
+  set('clinic', { x: 38, y: 7.2, w: 134, fs: 13, b: 1, al: 'center', bg: 1 });
   set('logo', { x: 79, y: 15, w: 52, h: 42 });
-  set('t1', { x: 10, y: 17, w: 64, fs: 11, b: 1, al: 'left', dr: 'ltr', col: navy, lh: 1.5, txt: 'Dr BEN MAAMAR\nMedecin Dentiste' });
+  set('doctor', { x: 10, y: 17, w: 64, fs: 11, b: 1, al: 'left', col: navy });
+  set('spec', { x: 10, y: 24, w: 64, fs: 11, b: 1, al: 'left', col: navy });
   set('rule3', { x: 10, y: 34, w: 30, th: 0.3, col: navy });
-  set('t2', { x: 10, y: 37, w: 64, fs: 11, b: 1, al: 'left', dr: 'ltr', col: navy, lh: 1.5, txt: 'Prothese - Blanchiment\nsoins – ODF - Rx RVG' });
-  set('rule4', { x: 10, y: 54, w: 30, th: 0.3, col: navy });
-  set('t3', { x: 10, y: 57, w: 64, fs: 11, b: 1, al: 'left', dr: 'ltr', col: navy, txt: 'Tel : 0797 38 87 83' });
-  set('t4', { x: 132, y: 17, w: 66, fs: 11, b: 1, al: 'center', dr: 'rtl', lh: 1.5, txt: 'الدكتور : بن معمر\nطبيب أسنان' });
-  set('t5', { x: 132, y: 34, w: 66, fs: 11, al: 'center', dr: 'rtl', lh: 1.5, txt: 'علاج أسنان واللثة – ترميم\nتركيب – تقويم – تبييض – أشعة' });
-  set('t6', { x: 132, y: 54, w: 66, fs: 11, b: 1, al: 'center', dr: 'rtl', lh: 1.5, txt: 'خلف ثانوية صديقي النوري\nبحي بلبيض - الجلفة' });
-  set('t7', { x: 132, y: 70, w: 66, fs: 10, al: 'right', dr: 'ltr', txt: 'Djelfa le : {date}' });
-  set('t8', { x: 10, y: 80, w: 190, fs: 11, b: 1, al: 'left', dr: 'ltr', txt: 'Nom et Prénom : {patient}                     Age : {age}' });
+  set('contact', { x: 10, y: 37, w: 64, fs: 10, al: 'left', col: navy });
+  set('date', { x: 132, y: 17, w: 66, fs: 10, al: 'right' });
+  set('patient', { x: 10, y: 80, w: 120, fs: 11, al: 'left' });
+  set('age', { x: 135, y: 80, w: 65, fs: 11, al: 'right' });
   set('t9', { x: 10, y: 91, w: 190, fs: 14, b: 1, i: 1, u: 1, al: 'center', dr: 'ltr', txt: 'ORDONNANCE' });
   set('list', { x: 10, y: 108, w: 190, fs: 13, lh: 1.5, gap: 4, num: 1, al: 'left', dr: 'ltr', sk: 1, skb: 274, skt: 0.35 });
   set('rule2', { x: 8, y: 280, w: 194, th: 0.3, ds: 0, st: 'solid' });
@@ -329,12 +384,13 @@ function rxlPresetDental() {
   set('t10', { x: 75, y: 280.8, w: 60, fs: 10, al: 'center', dr: 'rtl', bg: 1, txt: 'الوقاية خير من العلاج' });
   // قياس الإحداثيات إن لم تكن الورقة A4
   for (const id of Object.keys(blocks)) { const b = blocks[id]; b.x = rxlNum(b.x * fx); b.w = rxlNum(b.w * fx); b.y = rxlNum(b.y * fy); if (b.h) b.h = rxlNum(b.h * fy); if (b.skb) b.skb = rxlNum(b.skb * fy); if (b.fs) b.fs = rxlNum(Math.max(6, b.fs * fs)); }
-  lay.blocks = blocks; lay.ff = 'serif'; RXL.head = Object.assign(RXL.head || {}, { clinic: 'عيادة الدكتور بن معمر لطب وجراحة الأسنان' });
+  lay.blocks = blocks; lay.ff = 'serif';
   RXL.sel = 'clinic'; RXL.dirty = true; rxlDraw(); rxlPanel();
 }
 
 Object.assign(ACT, {
   rxlOpen() { rxlOpen(); },
+  async rxlOpenSet() { try { await rxLoad(); } catch (e) {} rxlOpen(); },
   rxlSel(el) { rxlSelect(el.dataset.id); },
   rxlSwap() { const l = RXL.lay; rxlResize(l.h, l.w); rxlPanel(); },
   rxlFs(el) { const b = rxlRaw(), mg = rxlMerge(RXL.lay, RXL.dir)[RXL.sel]; b.fs = Math.max(5, rxlNum((mg.fs || 12) + Number(el.dataset.d))); RXL.dirty = true; rxlDraw(); const i = $('#rxlPanel [data-rl="fs"]'); if (i) i.value = b.fs; },
@@ -363,3 +419,67 @@ Object.assign(ACT, {
 
 /* تحديث المعاينة عند تعديل حقول الأدوية (مؤجَّل لتفادي البطء) */
 (function () { let tm = 0; document.addEventListener('input', e => { if (!e.target.closest || !e.target.closest('#rxBox') || !$('#rxLayPrev')) return; clearTimeout(tm); tm = setTimeout(rxlPrevUpdate, 350); }); })();
+
+/* ---------- تعديل الاسم واللقب والتاريخ وتاريخ الميلاد قبل الطباعة (للطباعة فقط) ---------- */
+/*PV-START*/
+function rxpvParseBirth(str) {
+  const s = String(str == null ? '' : str).trim().replace(/[٠-٩]/g, c => '٠١٢٣٤٥٦٧٨٩'.indexOf(c));
+  if (!s) return { empty: true };
+  const ok = (y, m, d) => (y >= 1900 && y <= 2100 && m >= 1 && m <= 12 && d >= 1 && d <= new Date(y, m, 0).getDate()) ? { y, m, d } : null;
+  let m = /^(\d{4})$/.exec(s); if (m) return +m[1] >= 1900 && +m[1] <= 2100 ? { y: +m[1] } : null;
+  m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})$/.exec(s); if (m) return ok(+m[1], +m[2], +m[3]);
+  m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})$/.exec(s); if (m) return ok(+m[3], +m[2], +m[1]);
+  return null;
+}
+/* العمر المطبوع = سنة الوصفة − birthYear، فإن لم يحلّ عيد الميلاد بعد في تاريخ الوصفة نزيد سنة ليصحّ العمر */
+function rxpvBirthYear(b, ts) {
+  if (!b || b.empty) return null; if (!b.m) return b.y;
+  const dt = new Date(ts), passed = dt.getMonth() + 1 > b.m || (dt.getMonth() + 1 === b.m && dt.getDate() >= b.d);
+  return passed ? b.y : b.y + 1;
+}
+function rxpvDateTs(str, fallback) {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(str || '')); if (!m) return fallback;
+  const d = new Date(+m[1], +m[2] - 1, +m[3], 12); return isNaN(d) ? fallback : d.getTime();
+}
+const rxpvDay = ts => { const d = new Date(ts); return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); };
+/*PV-END*/
+function rxpvOn() { try { return localStorage.getItem('cc_rx_pvask') !== '0'; } catch (e) { return true; } }
+document.addEventListener('change', e => { const el = e.target; if (el && el.classList && el.classList.contains('rxPvToggle')) { try { localStorage.setItem('cc_rx_pvask', el.checked ? '1' : '0'); } catch (x) {} $$('.rxPvToggle').forEach(i => { i.checked = el.checked; }); } });
+function rxpvAsk(pat, ts) {
+  return new Promise(res => {
+    const old = $('#rxPvModal'); if (old) old.remove();
+    const m = document.createElement('div'); m.id = 'rxPvModal'; m.className = 'modal-overlay active'; m.style.zIndex = 100000;
+    const day0 = rxpvDay(ts), by = pat && pat.birthYear ? String(pat.birthYear) : '';
+    m.innerHTML = `<div class="modal-card" style="max-width:460px"><div class="modal-head"><h4>${esc(t('rxpv_title'))}</h4></div>
+      <div class="hint" style="margin-bottom:10px">${esc(t('rxpv_hint'))}</div>
+      <div class="form-group"><label>${esc(t('rxpv_name'))}</label><input id="rxPvName" maxlength="120" value="${esc((pat && pat.name) || '')}"></div>
+      <div class="form-group"><label>${esc(t('rxpv_date'))}</label><input id="rxPvDate" type="date" value="${esc(day0)}"></div>
+      <div class="form-group"><label>${esc(t('rxpv_birth'))}</label><input id="rxPvBirth" maxlength="12" inputmode="numeric" placeholder="${esc(t('rxpv_birth_ph'))}" value="${esc(by)}"></div>
+      <div class="modal-actions"><button type="button" class="btn-primary" id="rxPvGo">${esc(t('rxpv_print'))}</button><button type="button" class="btn-action btn-ghost" id="rxPvNo">${esc(t('rxpv_cancel'))}</button></div></div>`;
+    document.body.appendChild(m);
+    const close = v => { m.remove(); res(v); }, nm = $('#rxPvName');
+    $('#rxPvNo').onclick = () => close(null);
+    $('#rxPvGo').onclick = () => {
+      const b = rxpvParseBirth($('#rxPvBirth').value), nts = rxpvDay(ts) === $('#rxPvDate').value ? ts : rxpvDateTs($('#rxPvDate').value, ts);
+      const by2 = b ? rxpvBirthYear(b, nts) : null;
+      if (!b || (by2 != null && by2 > new Date(nts).getFullYear())) return toast(t('rxpv_bad'), 'error');
+      close({ ts: nts, pat: Object.assign({}, pat, { name: $('#rxPvName').value.trim(), birthYear: by2 }) });
+    };
+    m.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#rxPvGo').click(); } else if (e.key === 'Escape') close(null); });
+    setTimeout(() => { nm.focus(); nm.select(); }, 30);
+  });
+}
+{
+  let busy = false;
+  const _p = rxPrintDoc, _d = typeof docPrint === 'function' ? docPrint : null;
+  const run = (fn, args, pat, ts, setP) => rxpvAsk(pat, ts).then(v => { if (!v) return; busy = true; try { fn.apply(null, setP(v)); } finally { busy = false; } });
+  rxPrintDoc = function (lines, pat, ts, head, layOverride, doc) {
+    if (busy || layOverride || !rxpvOn() || (!doc && (!lines || !lines.length))) return _p.apply(this, arguments);
+    return run(_p, arguments, pat, ts, v => [lines, v.pat, v.ts, head, layOverride, doc]);
+  };
+  if (_d) docPrint = function (d, pat, ts, head) {
+    if (busy || !rxpvOn() || !d || !d.body) return _d.apply(this, arguments);
+    return run(_d, arguments, pat, ts, v => [d, v.pat, v.ts, head]);
+  };
+}
+

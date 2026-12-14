@@ -1262,6 +1262,7 @@ function injectApptSettings() {
       el = document.createElement('div'); el.className = 'settings-card doc-only'; el.innerHTML = `<button type="button" class="btn-action" data-act="openSet" data-m="set_apptModal">📅 <span data-i18n="set_appt"></span></button>`; box.appendChild(el);
     }
   });
+  if (typeof rxlInjectSettings === 'function') rxlInjectSettings();
   translate();
 }
 /* ===================== المواعيد ===================== */
@@ -1926,7 +1927,7 @@ const acOff = el => {
 };
 ['focusin', 'pointerdown', 'touchstart'].forEach(ev => document.addEventListener(ev, e => acOff(e.target), true));
 document.querySelectorAll('input,textarea').forEach(acOff);
-const APP_VER = 'v210';
+const APP_VER = 'v214';
 Object.assign(L.ar, { set_about: 'عن البرنامج' });
 Object.assign(L.en, { set_about: 'About' });
 const ABOUT = {
