@@ -553,7 +553,7 @@ function cleanBasket(a) {
   const seen = new Set(), out = [];
   for (const z of (Array.isArray(a) ? a : []).slice(0, 400)) {
     const l = cleanRxLine(z); if (!l) continue; const k = (l.name + '|' + l.form).toLowerCase(); if (seen.has(k)) continue; seen.add(k);
-    out.push({ id: z && typeof z.id === 'string' && /^[a-f0-9]{12}$/.test(z.id) ? z.id : rid(6), ...l }); if (out.length >= RX_MAX_BASKET) break;
+    out.push({ id: z && typeof z.id === 'string' && /^[a-f0-9]{12}$/.test(z.id) ? z.id : rid(6), ...l, ...(typeof z.label === 'string' && z.label.trim() ? { label: z.label.trim().slice(0, 60) } : {}) }); if (out.length >= RX_MAX_BASKET) break;
   }
   return out;
 }
@@ -564,10 +564,17 @@ function cleanTpl(b) {
   o.logo = typeof b.logo === 'string' && b.logo.length <= 520000 && /^data:image\/(png|jpeg|webp);base64,[A-Za-z0-9+/=]+$/.test(b.logo) ? b.logo : '';
   o.lang = ['ar', 'fr', 'en'].includes(b.lang) ? b.lang : 'ar';
   const lay = cleanLay(b.lay); if (lay) o.lay = lay;
+  const il = cleanLay(b.invLay); if (il) o.invLay = il;   // تخطيط الفاتورة المستقل عن الوصفة
+  if (b.layOff === true && o.lay) o.layOff = true;   // «تصميم 2»: إيقاف التخطيط المخصّص دون حذفه
+  for (const hk of ['layHist', 'invHist']) {   // آخر 5 نسخ سابقة من التخطيط (للاسترجاع بعد خطأ أو تعديل غير مرغوب)
+    if (!Array.isArray(b[hk])) continue; const hs = [];
+    for (const e of b[hk].slice(0, 5)) { const l = e && cleanLay(e.lay); if (l) hs.push({ t: Math.max(0, Math.round(Number(e.t) || 0)), lay: l }); }
+    if (hs.length) o[hk] = hs;
+  }
   return o;
 }
 /* تخطيط الوصفة المخصّص (مواضع بالمليمتر وأحجام الخطوط). null = التخطيط الافتراضي */
-const RX_BLOCKS = ['logo', 'clinic', 'doctor', 'spec', 'contact', 'date', 'patient', 'age', 'title', 'list', 'sign', ...Array.from({ length: 12 }, (_, i) => 'rule' + (i + 1)), ...Array.from({ length: 30 }, (_, i) => 't' + (i + 1))];
+const RX_BLOCKS = ['logo', 'clinic', 'doctor', 'spec', 'contact', 'date', 'patient', 'age', 'title', 'list', 'sign', 'qr', ...Array.from({ length: 12 }, (_, i) => 'rule' + (i + 1)), ...Array.from({ length: 30 }, (_, i) => 't' + (i + 1))];
 function cleanLay(l) {
   if (!l || typeof l !== 'object' || !l.blocks || typeof l.blocks !== 'object') return null;
   const n = (v, lo, hi, d) => { v = Number(v); return Number.isFinite(v) ? Math.min(hi, Math.max(lo, Math.round(v * 100) / 100)) : d; };
@@ -821,6 +828,19 @@ function dropClinic(c) {
 /* ===== الحجز عبر الإنترنت: المريض يختار يوماً وساعة من صفحة /book/<رمز العيادة> ويصل الطلب للطبيب ===== */
 const DEF_BOOK = { wa: true, enabled: false, days: [0, 1, 2, 3, 4, 6], from: '09:00', to: '17:00', slot: 30, ahead: 21, per: 1, tz: 0 };
 const bookOf = c => ({ ...DEF_BOOK, ...(c.booking || {}), waReady: waOf(c).enabled });
+/* روابط وبيانات العيادة المعروضة في صفحة الحجز العامة (فيسبوك، واتساب، موقع…): تُنظَّف بصرامة (http/https فقط) */
+const LINK_SOCIAL = { facebook: 'https://facebook.com/', instagram: 'https://instagram.com/', tiktok: 'https://tiktok.com/@', youtube: '', website: '', maps: '' };
+function cleanLinks(raw) {
+  const o = {}; if (!raw || typeof raw !== 'object') return o;
+  for (const k of ['phone', 'whatsapp']) { const v = String(raw[k] || '').replace(/[^\d+]/g, '').slice(0, 20); if (v.replace(/\D/g, '').length >= 6) o[k] = v; }
+  { const v = String(raw.address || '').replace(/[\u0000-\u001f]/g, ' ').replace(/[<>]/g, '').trim().slice(0, 160); if (v) o.address = v; }
+  for (const k of Object.keys(LINK_SOCIAL)) {
+    let v = String(raw[k] || '').trim().slice(0, 300); if (!v) continue;
+    if (!/^https?:\/\//i.test(v)) v = LINK_SOCIAL[k] && /^@?[\w.\-]+$/.test(v) ? LINK_SOCIAL[k] + v.replace(/^@/, '') : 'https://' + v;
+    if (/^https?:\/\/[^\s<>"'`\\]+$/i.test(v) && /^https?:\/\/[\w\u00a0-\uffff-]+(\.[\w\u00a0-\uffff-]+)+(:\d+)?([\/?#]|$)/i.test(v)) o[k] = v;   // لا بد من نطاق حقيقي (يرفض javascript: وغيره)
+  }
+  return o;
+}
 function normBooking(b) {
   const T = /^([01]\d|2[0-3]):[0-5]\d$/;
   if (!b || typeof b !== 'object') throw httpErr(400, 'invalid_input');
@@ -829,7 +849,7 @@ function normBooking(b) {
   if (!T.test(from) || !T.test(to) || from >= to || !Number.isInteger(tz) || tz < -840 || tz > 840) throw httpErr(400, 'invalid_input');
   if (![10, 15, 20, 30, 45, 60, 90].includes(slot) || !(ahead >= 1 && ahead <= 60) || !(per >= 1 && per <= 5)) throw httpErr(400, 'invalid_input');
   const enabled = b.enabled === true; if (enabled && !days.length) throw httpErr(400, 'invalid_input');
-  return { enabled, days, from, to, slot, ahead, per, tz, wa: b.wa !== false };
+  return { enabled, days, from, to, slot, ahead, per, tz, wa: b.wa !== false, links: cleanLinks(b.links) };
 }
 const hhmm = m => String(Math.floor(m / 60)).padStart(2, '0') + ':' + String(m % 60).padStart(2, '0');
 const toMin = s => +s.slice(0, 2) * 60 + +s.slice(3);
@@ -869,7 +889,7 @@ async function api(req, res, url) {
           return send(res, 200, { status: rec.status, kind: rec.kind === 'today' ? 'today' : 'appt', date: rec.date, time: rec.time || '', ticket: live ? rec.ticket : '' });
         }
         const rs = reasonsOf(c); let open_ = false; try { open_ = !!bk.enabled && scheduleOpen(c); } catch (e) {}
-        return send(res, 200, { clinic: c.name, doctor: c.doctor.name, open: !!bk.enabled, slot: bk.slot, slots: bookAvail(c), today: open_, specialty: specOf(c), reasons: (rs ? rs.map(r => r.name) : treatsOf(c)).slice(0, 40) });
+        return send(res, 200, { clinic: c.name, doctor: c.doctor.name, open: !!bk.enabled, links: cleanLinks(bk.links), slot: bk.slot, slots: bookAvail(c), today: open_, specialty: specOf(c), reasons: (rs ? rs.map(r => r.name) : treatsOf(c)).slice(0, 40) });
       }
       if (m === 'POST') {
         rate('bkp:' + ip, 6, 36e5); rate('bkc:' + c.id, 300, 36e5);

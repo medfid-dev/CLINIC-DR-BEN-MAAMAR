@@ -36,7 +36,7 @@ ok(/CACHE = 'cc-shell-v2\d+'/.test(fs.readFileSync(require('path').join(__dirnam
 
 const app = fs.readFileSync(require('path').join(__dirname, '..', 'public', 'app.js'), 'utf8');
 ok(/rxlInjectSettings\(\);\s*\n\s*translate\(\);/.test(app), 'الإعدادات تستدعي بطاقة مصمّم الوصفة قبل الترجمة');
-ok(/async rxlOpenSet\(\)[^\n]*rxlOpen\(\);/.test(src) && src.includes('data-act="rxlOpenSet"'), 'زر الإعدادات مربوط بفتح المصمّم');
+ok(/async rxlOpenSet\(\)[^\n]*rxlOpen\('rx'\);/.test(src) && src.includes('data-act="rxlOpenSet"'), 'زر الإعدادات مربوط بفتح المصمّم');
 ok(src.includes("set_rxl:") && src.includes("set_rxl_btn:"), 'نصوص عربية وإنجليزية للبطاقة');
 
 const pv = /\/\*PV-START\*\/([\s\S]*?)\/\*PV-END\*\//.exec(src); assert.ok(pv, 'PV markers');
@@ -50,3 +50,10 @@ ok(PV.rxpvBirthYear({ y: 1990, m: 5, d: 14 }, t0) === 1990 && PV.rxpvBirthYear({
 ok(PV.rxpvDay(PV.rxpvDateTs('2026-03-09', 0)) === '2026-03-09', 'تحويل تاريخ الوصفة');
 ok(/rxPvGo/.test(src) && /rxpvAsk\(pat, ts\)/.test(src) && /docPrint = function/.test(src), 'النافذة معترضة لطباعة الوصفة والمستندات');
 console.log(`\n${pass} اختبارات نجحت`);
+{ const css = fs.readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  ok(/'sign', 'qr', \.\.\.Array/.test(css) && /rxlKind = id => id === 'logo' \? 'img' : id === 'qr'/.test(src) && /bookLink\(\)/.test(src), 'رمز QR لحجز الموعد: كتلة مسموحة في الخادم والمصمم ويُحسب من رابط الحجز الحالي'); }
+{ const qs = fs.readFileSync(require('path').join(__dirname, '..', 'public', 'quote.js'), 'utf8'), sv = fs.readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  ok(/rxlOpen\('inv'\)/.test(src) && /invLay/.test(sv) && /qPrintCustom\(cl, false\)/.test(qs) && /\.qp-in \.qtable/.test(fs.readFileSync(require('path').join(__dirname, '..', 'public', 'style.css'), 'utf8')), 'تصميم الفاتورة الحر: مصمم بوضع inv + تخطيط invLay مستقل في الخادم + طباعة بالتصميم المحفوظ + أنماط الجدول'); }
+{ const sv = fs.readFileSync(require('path').join(__dirname, '..', 'server.js'), 'utf8');
+  ok(/rxTplSet\(\{ layOff: true \}\)/.test(src) && /layOff/.test(sv) && /tp\.layOff \? null/.test(src), '«تصميم 2» لا يحذف التصميم المخصّص (layOff) بل يوقفه فقط'); 
+  ok(/layHist/.test(sv) && /hist\.unshift\(\{ t: Date\.now\(\), lay: oldL \}\)/.test(src) && /id="rxlHist"/.test(src), 'كل حفظ يحتفظ بالنسخة السابقة (حتى 5) مع قائمة استرجاع في المصمّم'); }

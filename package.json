@@ -1,6 +1,6 @@
 {
   "name": "my-smart-clinic",
-  "version": "2.1.4",
+  "version": "2.2.8",
   "description": "عيادتي الذكية — إدارة الانتظار والمعاينة مع مزامنة فورية وتذاكر QR للمرضى",
   "main": "server.js",
   "scripts": { "start": "node server.js", "restore-snapshot": "node tools/restore-snapshot.js", "test": "node test/test.js && node test/test-backup-safety.js && node test/test-quote-a5.js && node test/test-rx-pages.js" },

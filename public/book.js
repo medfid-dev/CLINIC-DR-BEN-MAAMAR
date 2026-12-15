@@ -15,7 +15,7 @@
       ok_appt: 'تم تأكيد موعدك 🎉', no: 'نعتذر، لم يُقبل الطلب', no_s: 'يمكنك إرسال طلب جديد أو الاتصال بالعيادة.', gone: 'انتهت صلاحية هذا الطلب', again: 'طلب جديد',
       e_invalid: 'تحقّق من البيانات: الاسم، الهاتف (أرقام فقط)، وسنة الميلاد.', e_slot_taken: 'هذا الموعد حُجز للتو، اختر موعداً آخر.', e_too_many: 'لديك حجزان قائمان بالفعل.',
       e_already_requested: 'لديك طلب لهذا اليوم بالفعل.', e_already_registered: 'أنت مسجّل في قائمة اليوم بالفعل.', e_registration_closed: 'التسجيل مغلق الآن.',
-      e_rate_limited: 'محاولات كثيرة، حاول بعد قليل.', e_closed: 'الحجز غير متاح حالياً.', e_limit: 'القائمة ممتلئة، اتصل بالعيادة.', lang: 'English'
+      e_rate_limited: 'محاولات كثيرة، حاول بعد قليل.', e_closed: 'الحجز غير متاح حالياً.', e_limit: 'القائمة ممتلئة، اتصل بالعيادة.', lang: 'English', web: 'الموقع الإلكتروني', map: 'الموقع على الخريطة', wa: 'واتساب'
     },
     en: {
       title: 'Book a visit', load: 'Loading…', fail: 'Connection failed. Please try again.', priv: '🔒 Your details go to the clinic only.',
@@ -30,7 +30,7 @@
       ok_appt: 'Your appointment is confirmed 🎉', no: 'Sorry, the request was not accepted', no_s: 'You can send a new request or call the clinic.', gone: 'This request has expired', again: 'New request',
       e_invalid: 'Check your details: name, phone (digits only) and birth year.', e_slot_taken: 'That slot was just taken, pick another.', e_too_many: 'You already have two open bookings.',
       e_already_requested: 'You already have a request for today.', e_already_registered: 'You are already in today’s list.', e_registration_closed: 'Registration is closed now.',
-      e_rate_limited: 'Too many attempts, try again shortly.', e_closed: 'Booking is unavailable.', e_limit: 'Today’s list is full, please call the clinic.', lang: 'العربية'
+      e_rate_limited: 'Too many attempts, try again shortly.', e_closed: 'Booking is unavailable.', e_limit: 'Today’s list is full, please call the clinic.', lang: 'العربية', web: 'Website', map: 'Location on map', wa: 'WhatsApp'
     }
   };
   var lang = 'ar'; try { var sv = localStorage.getItem('tk_lang'); lang = sv === 'en' ? 'en' : 'ar'; } catch (e) {}   // العربية أولاً دائماً؛ الإنجليزية فقط إن اختارها الزائر بنفسه
@@ -118,17 +118,30 @@
     return api('GET', API + '?ref=' + encodeURIComponent(sv.ref)).then(function (r) { if (r.s !== 200) return null; var j = r.j; j.kind = j.kind || sv.kind; showStatus(j); if (j.status !== 'pending') stopPoll(); return j; }).catch(function () { return null; });
   }
   function startPoll() { stopPoll(); poll = setInterval(check, 15000); }
+  function renderLinks() {
+    var box = $('links'); if (!box) return; box.textContent = ''; var L = (info && info.links) || {};
+    function a(cls, label, href) { var x = el('a', 'lk ' + cls, label); x.href = href; x.target = '_blank'; x.rel = 'noopener noreferrer'; box.appendChild(x); }
+    if (L.phone) a('lk-tel', '📞 ' + L.phone, 'tel:' + L.phone);
+    if (L.whatsapp) a('lk-wa', '💬 ' + tr('wa'), 'https://wa.me/' + L.whatsapp.replace(/\D/g, ''));
+    if (L.facebook) a('lk-fb', 'Facebook', L.facebook);
+    if (L.instagram) a('lk-ig', 'Instagram', L.instagram);
+    if (L.tiktok) a('lk-tt', 'TikTok', L.tiktok);
+    if (L.youtube) a('lk-yt', 'YouTube', L.youtube);
+    if (L.website) a('lk-web', '🌐 ' + tr('web'), L.website);
+    if (L.maps) a('lk-map', '📍 ' + tr('map'), L.maps);
+    if (L.address) box.appendChild(el('div', 'lk-addr', '🏠 ' + L.address));
+  }
   function load() {
     $('app').textContent = ''; $('app').appendChild(el('div', 'card center', tr('load')));
     api('GET', API).then(function (r) {
       if (r.s === 404) { $('clinic').textContent = '—'; $('app').textContent = ''; var c = el('div', 'card center'); c.appendChild(el('div', 'big', tr('closed'))); $('app').appendChild(c); return; }
       if (r.s !== 200) throw 0;
-      info = r.j; $('clinic').textContent = info.clinic; $('doctor').textContent = info.doctor || ''; if (!(info.today)) mode = 'appt'; else if (!sel.date && mode === 'appt' && !Object.keys(info.slots || {}).length) mode = 'today';
+      info = r.j; renderLinks(); $('clinic').textContent = info.clinic; $('doctor').textContent = info.doctor || ''; if (!(info.today)) mode = 'appt'; else if (!sel.date && mode === 'appt' && !Object.keys(info.slots || {}).length) mode = 'today';
       var sv = saved();
       if (sv) { check().then(function (j) { if (j && j.status !== 'gone') { if (j.status === 'pending') startPoll(); } else { save(null); renderForm(); } }); }
       else renderForm();
     }).catch(function () { $('app').textContent = ''; $('app').appendChild(el('div', 'card center', tr('fail'))); });
   }
-  $('langBtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('tk_lang', lang); } catch (e) {} setText(); if (last && saved()) showStatus(last); else if (info) renderForm(); };
+  $('langBtn').onclick = function () { lang = lang === 'ar' ? 'en' : 'ar'; try { localStorage.setItem('tk_lang', lang); } catch (e) {} setText(); renderLinks(); if (last && saved()) showStatus(last); else if (info) renderForm(); };
   setText(); load();
 })();
