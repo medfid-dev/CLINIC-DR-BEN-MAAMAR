@@ -215,6 +215,7 @@ const pat = (n, o) => ({ name: n, birthYear: 1990, gender: 'ذكر', reason: 'ق
       const rec = r.j.records.find(z => z.remaining > 0); r = await J('POST', `/api/archive/${rec.id}/payment`, B, { amount: 5000 }); ok(r.s === 200 && r.j.remaining === 0 && r.j.paid === 5000 && r.j.payments.length === 3, 'دفعة مباشرة تُقصّ عند المتبقي');
       r = await J('POST', `/api/archive/${rec.id}/payment`, B, { amount: 10 }); ok(r.s === 409, 'لا دفعة على سجل مسدَّد');
       r = await J('GET', '/api/archive?name=' + encodeURIComponent('مريض مالي'), B); ok(r.j.sum === 5000 && r.j.paidSum === 5000 && r.j.debt === 0, 'إجماليات الأرشيف: مستحق/محصَّل/متبقٍ'); }
+      { const e = encodeURIComponent, x1 = (await J('GET', '/api/archive?name=' + e('ام الخير') + '&year=1977', B)).j.total, x2 = (await J('GET', '/api/archive?name=' + e('أم الخير') + '&year=1977', B)).j.total, x3 = (await J('GET', '/api/archive?name=' + e('ام الخيـر') + '&year=1977', B)).j.total; ok(x1 > 0 && x1 === x2 && x1 === x3, 'بحث الأرشيف: أ/ا والتطويل والتاء المربوطة لا تمنع المطابقة'); }
       r = await J('GET', '/api/archive', B); ok(Math.abs(r.j.sum - r.j.paidSum - r.j.debt) < 0.01 && r.j.paidSum <= r.j.sum, 'المتبقي = المستحق − المحصَّل دائماً');
 
     console.log('وعاء المريض وسجل الدفعات');
@@ -285,6 +286,7 @@ const pat = (n, o) => ({ name: n, birthYear: 1990, gender: 'ذكر', reason: 'ق
         const q1 = (await J('POST', '/api/patients', B, pat('أم الخير', { ...P2, reason: 'استشارة', tooth: '' }))).j;
         const q1s = (await J('GET', '/api/state', B)).j.patients.find(z => z.id === q1.id);
         ok(q1s && Array.isArray(q1s.appt) && q1s.appt.length === 1 && q1s.appt[0].treatment === 'قلع' && q1s.appt[0].tooth === '46', 'مريض جاء بموعد استشارة→علاج يحمل علاجه وسنّه إلى المعاينة حتى لو اختلفت كتابة الاسم');
+        ok(q1s && q1s.tooth === '46', 'سن موعد القلع يصبح سن المريض عند التسجيل العادي بلا سن (لا يبقى «غير محدد»)');
         const q2 = (await J('POST', '/api/patients', B, pat('شخص آخر', { birthYear: 1960 }))).j; ok(!(await J('GET', '/api/state', B)).j.patients.find(z => z.id === q2.id).appt, 'مريض بلا مواعيد لا يحمل شيئاً'); }
       /* سبب الزيارة في الأرشيف = ما حدّده الطبيب في المعاينة، لا سبب تسجيل الممرضة */
       { const rm2 = (await J('GET', '/api/state', B)).j.patients.find(z => z.status === 'in'); if (rm2) await J('POST', `/api/patients/${rm2.id}/finish`, B, { lines: [] });
@@ -586,6 +588,7 @@ const pat = (n, o) => ({ name: n, birthYear: 1990, gender: 'ذكر', reason: 'ق
       st = (await J('GET', '/api/state', A)).j; const pq = st.patients.find(q => q.name === 'زائر الطابور'); ok(pq && pq.status === 'waiting' && pq.gender === 'أنثى', 'القبول ينشئ مريضاً في قائمة الانتظار');
       r2 = await J('GET', '/api/book/' + code + '?ref=' + ref); ok(r2.j.status === 'ok' && r2.j.ticket && r2.j.ticket.length > 10, 'المريض يتلقى رابط التذكرة بعد القبول');
       r2 = await J('PATCH', '/api/bookings/' + bk.id, A, { status: 'ok' }); st = (await J('GET', '/api/state', A)).j; ok(st.patients.filter(q => q.name === 'زائر الطابور').length === 1, 'تكرار القبول لا يكرّر المريض');
+      ok(!st.bookings.some(x => x.id === bk.id), 'الحجز المؤكَّد الذي دخل صاحبه قائمة الانتظار يختفي من قائمة الحجوزات');
       const day = Object.keys((await J('GET', '/api/book/' + code)).j.slots)[0], tm = (await J('GET', '/api/book/' + code)).j.slots[day][0];
       r2 = await J('POST', '/api/book/' + code, null, { name: 'حاجز موعد', phone: '0660222333', date: day, time: tm }); ok(r2.s === 200 && r2.j.ref, 'حجز موعد يعيد مرجعاً أيضاً');
       r2 = await J('POST', '/api/book/' + code, null, { name: 'آخر', phone: '0660999888', date: day, time: tm }); ok(r2.s === 409, 'الموعد المحجوز لا يُحجز مرتين');

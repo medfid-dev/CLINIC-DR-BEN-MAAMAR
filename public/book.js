@@ -4,6 +4,7 @@
   var T = {
     ar: {
       title: 'حجز موعد', load: 'جارٍ التحميل…', fail: 'تعذّر الاتصال. حاول مرة أخرى.', priv: '🔒 بياناتك تصل إلى العيادة فقط.',
+      notice_t: 'تنبيه هام', notice: 'يرجى التأكد من إدخال معلوماتكم الشخصية بدقة: الاسم الكامل، تاريخ الميلاد ورقم الهاتف، حيث تُعتمد هذه المعلومات مباشرةً في إعداد الوصفة الطبية والملف الصحي.', notice_s: 'الحجز بمعلومات غير مكتملة لا يتم قبوله.',
       closed: 'الحجز عبر الإنترنت غير متاح حالياً', closed_s: 'يمكنك الحضور إلى العيادة أو الاتصال بها.',
       tab_today: '🕘 التسجيل في قائمة اليوم', tab_appt: '📅 حجز موعد',
       name: 'الاسم الكامل', phone: 'رقم الهاتف', year: 'سنة الميلاد', gender: 'الجنس', male: 'ذكر', female: 'أنثى', reason: 'سبب الزيارة', note: 'ملاحظة (اختياري)',
@@ -13,12 +14,13 @@
       pending: 'تم إرسال طلبك ✅', pending_s: 'بانتظار تأكيد العيادة. أبقِ هذه الصفحة أو افتحها لاحقاً من نفس الهاتف.',
       ok_today: 'تم قبولك في قائمة اليوم 🎉', ok_today_s: 'اضغط الزر لمتابعة دورك لحظة بلحظة.', track: 'تابع دورك',
       ok_appt: 'تم تأكيد موعدك 🎉', no: 'نعتذر، لم يُقبل الطلب', no_s: 'يمكنك إرسال طلب جديد أو الاتصال بالعيادة.', gone: 'انتهت صلاحية هذا الطلب', again: 'طلب جديد',
-      e_invalid: 'تحقّق من البيانات: الاسم، الهاتف (أرقام فقط)، وسنة الميلاد.', e_slot_taken: 'هذا الموعد حُجز للتو، اختر موعداً آخر.', e_too_many: 'لديك حجزان قائمان بالفعل.',
+      e_invalid: 'المعلومات غير مكتملة: أدخل الاسم الكامل (الاسم واللقب)، رقم الهاتف (أرقام فقط)، وسنة الميلاد.', e_slot_taken: 'هذا الموعد حُجز للتو، اختر موعداً آخر.', e_too_many: 'لديك حجزان قائمان بالفعل.',
       e_already_requested: 'لديك طلب لهذا اليوم بالفعل.', e_already_registered: 'أنت مسجّل في قائمة اليوم بالفعل.', e_registration_closed: 'التسجيل مغلق الآن.',
       e_rate_limited: 'محاولات كثيرة، حاول بعد قليل.', e_closed: 'الحجز غير متاح حالياً.', e_limit: 'القائمة ممتلئة، اتصل بالعيادة.', lang: 'English', web: 'الموقع الإلكتروني', map: 'الموقع على الخريطة', wa: 'واتساب'
     },
     en: {
       title: 'Book a visit', load: 'Loading…', fail: 'Connection failed. Please try again.', priv: '🔒 Your details go to the clinic only.',
+      notice_t: 'Important', notice: 'Please make sure your personal details are accurate: full name, date of birth and phone number. They are used directly to prepare your prescription and health record.', notice_s: 'Bookings with incomplete information are not accepted.',
       closed: 'Online booking is not available right now', closed_s: 'You can visit or call the clinic.',
       tab_today: '🕘 Register on today’s list', tab_appt: '📅 Book an appointment',
       name: 'Full name', phone: 'Phone number', year: 'Birth year', gender: 'Gender', male: 'Male', female: 'Female', reason: 'Reason for visit', note: 'Note (optional)',
@@ -28,7 +30,7 @@
       pending: 'Request sent ✅', pending_s: 'Waiting for the clinic to confirm. Keep this page or reopen it later on this phone.',
       ok_today: 'You’re in today’s list 🎉', ok_today_s: 'Tap the button to follow your turn live.', track: 'Follow my turn',
       ok_appt: 'Your appointment is confirmed 🎉', no: 'Sorry, the request was not accepted', no_s: 'You can send a new request or call the clinic.', gone: 'This request has expired', again: 'New request',
-      e_invalid: 'Check your details: name, phone (digits only) and birth year.', e_slot_taken: 'That slot was just taken, pick another.', e_too_many: 'You already have two open bookings.',
+      e_invalid: 'Incomplete details: enter your full name (first and last), phone (digits only) and birth year.', e_slot_taken: 'That slot was just taken, pick another.', e_too_many: 'You already have two open bookings.',
       e_already_requested: 'You already have a request for today.', e_already_registered: 'You are already in today’s list.', e_registration_closed: 'Registration is closed now.',
       e_rate_limited: 'Too many attempts, try again shortly.', e_closed: 'Booking is unavailable.', e_limit: 'Today’s list is full, please call the clinic.', lang: 'العربية', web: 'Website', map: 'Location on map', wa: 'WhatsApp'
     }
@@ -59,6 +61,7 @@
     var tabs = el('div', 'tabs'), b1 = el('button', mode === 'today' ? 'on' : '', tr('tab_today')), b2 = el('button', mode === 'appt' ? 'on' : '', tr('tab_appt'));
     b1.type = b2.type = 'button'; b1.onclick = function () { mode = 'today'; err = ''; renderForm(); }; b2.onclick = function () { mode = 'appt'; err = ''; renderForm(); };
     tabs.appendChild(b1); tabs.appendChild(b2); card.appendChild(tabs);
+    var nb = el('div', 'notice'); nb.setAttribute('role', 'note'); nb.appendChild(el('strong', '', '⚠️ ' + tr('notice_t'))); nb.appendChild(el('p', '', tr('notice'))); nb.appendChild(el('p', 'ns', tr('notice_s'))); card.appendChild(nb);
     card.appendChild(field(tr('name'), inp('name', 'text', '', 80)));
     card.appendChild(field(tr('phone'), (function () { var i = inp('phone', 'tel', 'tel', 25); i.dir = 'ltr'; i.style.textAlign = lang === 'en' ? 'left' : 'right'; return i; })()));
     if (mode === 'today' && !info.today) { card.appendChild(el('div', 'err', tr('today_closed'))); }
@@ -87,7 +90,7 @@
   function submit(go, e) {
     if (busy) return; err = ''; e.textContent = '';
     var name = form.name.trim(), phone = form.phone.trim(), body;
-    if (name.length < 2 || !/^[0-9+\-\s()]{6,25}$/.test(phone)) { e.textContent = tr('e_invalid'); return; }
+    if (name.length < 2 || name.split(/\s+/).length < 2 || !/^[0-9+\-\s()]{6,25}$/.test(phone)) { e.textContent = tr('e_invalid'); return; }
     var y = parseInt(form.year, 10); if (!(y >= 1900 && y <= new Date().getFullYear())) { e.textContent = tr('e_invalid'); return; }
     if (mode === 'today') { body = { kind: 'today', name: name, phone: phone, birthYear: y, gender: form.gender, reason: form.reason, note: form.note }; }
     else { if (!sel.date || !sel.time) { e.textContent = tr(sel.date ? 'time' : 'day'); return; } body = { name: name, phone: phone, birthYear: y, gender: form.gender, reason: form.reason, date: sel.date, time: sel.time, note: form.note }; }

@@ -423,7 +423,14 @@ function renderAll() {
 }
 const busy = () => S.patients.some(p => p.status === 'in');
 const regTag = x => !x || !x.regBy ? '' : `<div class="note-line reg-by">🧑‍⚕️ ${x.regBy === 'nurse' ? t('reg_nurse', { n: esc(x.regName || t('reg_nurse_anon')) }) : x.regBy === 'online' ? t('reg_online') : t('reg_doctor')}</div>`;
-function patientMeta(p) { return `${t('sex')}: ${esc(genderL(p.gender))} | ${t('birth')}: ${p.birthYear} (${p.age} ${t('years_short')}) ${DENT() ? ` | ${t('tooth')}: ${esc(p.tooth)}` : ''}`; }
+/* السن المعروض للمريض: سنّه المسجَّل + أسنان مواعيده المستحقة (فلا يظهر «غير محدد» وله موعد قلع لسن معيّن) */
+function ptTooth(p) {
+  const base = p.tooth && p.tooth !== 'غير محدد' ? String(p.tooth) : '', td = localDay();
+  const items = (p.appt && p.appt.length) ? p.appt : (S.appts || []).filter(x => x.date <= td && pKey(x.name, x.birthYear) === pKey(p.name, p.birthYear));
+  const at = [...new Set(items.flatMap(i => String(i.tooth || '').match(/\d{2}/g) || []))].filter(x => !base.includes(x));
+  return (base ? [base, ...at] : at).join(' ') || p.tooth;
+}
+function patientMeta(p) { return `${t('sex')}: ${esc(genderL(p.gender))} | ${t('birth')}: ${p.birthYear} (${p.age} ${t('years_short')}) ${DENT() ? ` | ${t('tooth')}: ${esc(ptTooth(p))}` : ''}`; }
 function renderNurseList() {
   const list = $('#nursePatientList'), isBusy = busy(), wIds = S.patients.filter(p => p.status === 'waiting').map(p => p.id); let rank = 1;   // زر «إلى آخر الصف» لا يظهر لآخر مريض ولا لمريض وحيد
   list.innerHTML = S.patients.length ? S.patients.map(p => {
@@ -438,7 +445,7 @@ function renderNurseList() {
 }
 function renderDocWaiting() {
   const w = S.patients.filter(p => p.status === 'waiting'), list = $('#docWaitingList'); let r = 1;
-  const html = w.length ? w.map(p => `<li class="patient-card${p.debt > 0 ? ' has-debt' : p.wallet > 0 ? ' has-wallet' : ''}" data-act="patHistory" data-name="${esc(p.name)}" data-year="${p.birthYear}"><div><span class="queue-badge">#${r++}</span><strong style="font-size:15px">${esc(p.name)}</strong> ${vcB(p.vc, p.ap)} <span class="badge">${esc(reasonL(p.reason))}</span>${p.debt > 0 ? ` <span class="badge debt-badge">⚠️ ${t('rem_l')} ${money(p.debt)}</span>` : ''}
+  const html = w.length ? w.map(p => `<li class="patient-card${p.debt > 0 ? ' has-debt' : p.wallet > 0 ? ' has-wallet' : ''}" data-act="patHistory" data-name="${esc(p.name)}" data-year="${p.birthYear}"><div><span class="queue-badge">#${r++}</span><strong style="font-size:15px">${esc(p.name)}</strong> ${vcB(p.vc, p.ap)} <span class="badge">${esc(reasonL(p.reason))}</span>${p.debt > 0 ? ` <span class="badge debt-badge">⚠️ ${t('rem_l')} ${money(p.debt)}</span>` : ''}${p.wallet > 0 ? ` <span class="badge wal-badge">🏺 ${money(p.wallet)}</span>` : ''}
     <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">${patientMeta(p)}</div><div class="note-line">${t('ticket_no')} ${p.ticketNo} · ⏳ <span data-wait="${p.createdAt}">${waitText(p.createdAt)}</span></div>${regTag(p)}${DENT() && p.tm && p.tm.length ? `<div class="wl-teeth">${teethMapHTML(p.tm)}</div>` : ''}</div>
     <div class="actions"><button type="button" class="btn-action btn-green" data-act="enter" data-id="${p.id}">${t('call')}</button>${w.indexOf(p) < w.length - 1 ? `<button type="button" class="btn-action btn-orange" data-act="requeue" data-id="${p.id}">↩️ ${t('requeue')}</button>` : ''}<button type="button" class="btn-action btn-qr" data-act="showQr" data-id="${p.id}">${t('qr')}</button>
     <button type="button" class="btn-action btn-yellow" data-act="editPatient" data-id="${p.id}">${t('edit')}</button><button type="button" class="btn-action btn-red" data-act="delPatient" data-id="${p.id}">${t('del')}</button></div></li>`).join('')
@@ -486,10 +493,10 @@ function renderConsultation() {
   if (!a) { area.innerHTML = `<div style="text-align:center;padding:40px;color:var(--text-muted);background:var(--surface-card);border-radius:16px">${t('empty_room')}</div>`; }
   else {
     const imgs = a.images.length ? a.images.map(id => `<div class="thumb-box"><img data-rec="${a.id}" data-img="${id}" data-act="lightbox" alt=""><button type="button" class="del-img" data-act="delImage" data-id="${a.id}" data-img="${id}">✕</button></div>`).join('') : `<span style="font-size:12px;color:var(--text-muted)">${t('no_images')}</span>`;
-    const owed = Math.max(a.debt || 0, (S.account && S.account.balance) || 0);
-    area.innerHTML = `<div class="consultation-card"><div id="contBar">${contBarHTML()}</div>${owed > 0 ? `<div class="debt-alert">⚠️ ${t('debt_note', { x: money(owed) })}</div>` : ''}${wizOpen(a)}<div class="pt-card${owed > 0 ? ' has-debt' : (a.wallet > 0 || wBal() > 0) ? ' has-wallet' : ''}">
+    const owed = Math.max(a.debt || 0, (S.account && S.account.balance) || 0), wbal = S.account ? wBal() : (a.wallet || 0);
+    area.innerHTML = `<div class="consultation-card"><div id="contBar">${contBarHTML()}</div>${owed > 0 ? `<div class="debt-alert">⚠️ ${t('debt_note', { x: money(owed) })}</div>` : ''}${wbal > 0 ? `<div class="wallet-alert">🏺 ${t('wal_room_note', { x: money(wbal) })}</div>` : ''}${wizOpen(a)}<div class="pt-card${owed > 0 ? ' has-debt' : (a.wallet > 0 || wBal() > 0) ? ' has-wallet' : ''}">
       <div class="pc-reason"><span>${t('reason_l')}</span> <strong>${esc(reasonL(a.reason))}</strong></div>
-      <div class="pc-info">${DENT() ? `<span class="pc-i">${t('tooth_l')} <b>${esc(a.tooth)}</b></span>` : ''}<span class="pc-i">${t('gender_l')} <b>${esc(genderL(a.gender))}</b></span><span class="pc-i">${t('birth_l')} <b>${a.birthYear} (${a.age} ${t('years_short')})</b></span><span class="pc-i">${t('phone_l')} <b dir="ltr">${esc(a.phone || t('not_set'))}</b></span><span class="pc-i">${t('wait_l')} <b data-wait="${a.createdAt}">${waitText(a.createdAt)}</b></span></div></div>
+      <div class="pc-info">${DENT() ? `<span class="pc-i">${t('tooth_l')} <b>${esc(ptTooth(a))}</b></span>` : ''}${wbal > 0 ? `<span class="pc-i">🏺 ${t('wal_pc_l')} <b>${money(wbal)}</b></span>` : ''}<span class="pc-i">${t('gender_l')} <b>${esc(genderL(a.gender))}</b></span><span class="pc-i">${t('birth_l')} <b>${a.birthYear} (${a.age} ${t('years_short')})</b></span><span class="pc-i">${t('phone_l')} <b dir="ltr">${esc(a.phone || t('not_set'))}</b></span><span class="pc-i">${t('wait_l')} <b data-wait="${a.createdAt}">${waitText(a.createdAt)}</b></span></div></div>
       ${medAlertHTML(a)}<div id="ptFiles">${ptFilesHTML(a)}</div>${medHTML()}
       <details class="xr-box"${a.images.length ? ' open' : ''}><summary>${t('xrays')}${a.images.length ? ' (' + a.images.length + ')' : ''}</summary>
         <div class="patient-images-container">${imgs}</div>
@@ -615,7 +622,7 @@ document.addEventListener('input', ev => { const f = ev.target.closest && ev.tar
    البنود تُشتقّ من اختيار الأسنان والعلاجات أعلاه؛ فإن كان للمريض خطة جارية على نفس السن والعلاج
    يصير البند «متابعة» لها ويعرض متبقّيها مباشرة. ما عدا ذلك من متبقٍّ سابق يظهر أسفلها ليُسدَّد اختيارياً. */
 const wBal = () => (S.account && S.account.wallet) || 0, r2c = v => Math.round(v * 100) / 100;
-function moneyReset() { S.nx = { tr: '', th: '', gap: null }; S.useWal = true; S.removed = new Set(); S.lov = {}; S.discAll = null; S.dpay = {}; S.sessPay = null; S.account = null; }
+function moneyReset() { S.nx = { tr: '', th: '', gap: null }; S.useWal = true; S.walAmt = null; S.removed = new Set(); S.lov = {}; S.discAll = null; S.dpay = {}; S.sessPay = null; S.account = null; }
 const flatOf = tr => { const e = S.me && S.me.prices && S.me.prices.list && S.me.prices.list[tr]; return e && typeof e.flat === 'boolean' ? e.flat : /استشارة|consult|تركيب|prosth/i.test(tr || ''); };   // علاج واحد مهما كان عدد الأسنان: سعر وموعد وسجل واحد
 const MAXS = 60, defSessions = tr => { const e = S.me && S.me.prices && S.me.prices.list && S.me.prices.list[tr]; return (e && e.sessions) || (/عصب|root|endo/i.test(tr) ? 2 : 1); };   // عدد حصص العلاج يُضبط من «الحصص والأسعار»
 const splitPay = (rem, left) => left > 1 ? r2c(rem / left) : rem;   // المقترح دفعه اليوم: المتبقي موزَّعاً على الحصص المتبقية
@@ -716,7 +723,7 @@ function prevItems() {
 }
 function moneyTotals() {
   const ls = consLines(), ps = prevItems(), pay = r2c(ls.reduce((x, l) => x + l.pay, 0) + ps.reduce((x, i) => x + i.pay, 0)), due = r2c(ls.reduce((x, l) => x + (l.cont ? 0 : l.tot), 0));
-  const w = S.useWal && wBal() > 0 ? Math.min(wBal(), pay) : 0, bal = (S.account && S.account.balance) || 0;
+  const w = S.useWal && wBal() > 0 ? r2c(Math.min(wBal(), pay, S.walAmt == null ? Infinity : Math.max(0, +S.walAmt || 0))) : 0, bal = (S.account && S.account.balance) || 0;
   return { ls, ps, pay, due, w, cash: r2c(pay - w), after: Math.max(0, r2c(bal + due - pay)) };
 }
 const wUse = () => moneyTotals().w;
@@ -774,6 +781,7 @@ function planBoxInner() {
   const m = moneyTotals(), ac = S.account;
   const wal = ac ? `<div class="wallet-box"><div class="acct-head"><strong>🏺 ${t('wal_title')}</strong><span>${t('wal_bal')} <b>${money(wBal())}</b></span></div>
     ${wBal() > 0 ? `<label class="acct-follow"><input type="checkbox" data-act="useWal" ${S.useWal ? 'checked' : ''} style="width:auto"> ${t('wal_chk')} <b id="walLine">${S.useWal && m.w > 0 ? '− ' + money(m.w) : ''}</b></label>` : ''}
+    ${wBal() > 0 && S.useWal ? `<div class="pl-row wal-amt"><label>🏺 ${t('wal_amt_l')}</label><input type="number" min="0" max="${wBal()}" step="any" inputmode="decimal" placeholder="${esc(String(m.w))}" value="${S.walAmt == null ? '' : esc(String(S.walAmt))}" data-input="walamt"><span class="pl-quick"><button type="button" data-act="walFull">${t('wal_full')}</button></span></div>` : ''}
     <button type="button" class="btn-action btn-green" data-act="walDeposit" data-name="${esc(ac.key.name)}" data-year="${ac.key.year}" data-ctx="room">${t('wal_dep')}</button></div>` : '';
   const sp = m.ls.length ? `<div class="pl-sesspay"><div class="pl-row"><label>💵 ${t('pl_pay_session')}</label><input type="number" min="0" step="any" inputmode="decimal" placeholder="0" value="${esc(String(m.ls.amt))}" data-input="spay"><span class="pl-quick"><button type="button" data-act="spayQuick" data-v="all">${t('pl_all')}</button><button type="button" data-act="spayQuick" data-v="sugg">${t('pl_suggest')}</button><button type="button" data-act="spayQuick" data-v="zero">${t('pl_zero')}</button></span></div><div class="pl-hint" id="spayHint"></div></div>` : '';
   return `<div class="plan-box"><div class="acct-head"><strong>🦷 ${t('pl_title')}</strong></div>${m.ls.length ? m.ls.map(lineHTML).join('') : `<div class="hint" style="padding:6px 0">${t('pl_none')}</div>`}</div>
@@ -1024,7 +1032,7 @@ function archCardG(a) {
   const blk = (m, i) => `<div class="sess-blk" style="border-top:${i ? '1px dashed var(--border,#ccc)' : '0'};padding-top:${i ? '8px' : '0'};margin-top:${i ? '8px' : '0'}">${i ? `<div data-act="togSess" style="cursor:pointer;font-size:12px;color:var(--text-secondary);margin-bottom:4px">▾ ${ymdHM(m.finishedAt)} · ${esc(m.treatment || '')}</div>` : ''}<div class="sess-body"${i ? ' hidden' : ''}>
     <div style="display:flex;gap:8px;align-items:flex-start;justify-content:space-between;flex-wrap:wrap"><div style="min-width:0">${m.n ? `<span class="badge">${t('hist_visit_n', { n: m.n })}</span> ` : ''}${lineBadges(m, 'badge')}${m.remaining > 0 ? ` <span class="badge" style="background:color-mix(in srgb,var(--danger-soft,#e8607a) 20%,transparent);color:var(--danger-soft,#e8607a)">${t('rem_l')} ${money(m.remaining)}</span>` : ''}</div>
     <div style="display:flex;gap:6px;flex-wrap:wrap">${m.remaining > 0 ? `<button type="button" class="btn-action btn-green" data-act="addPayment" data-id="${m.id}" data-rem="${m.remaining}" data-wallet="${m.wallet || 0}">${t('add_pay')}</button>` : ''}<button type="button" class="btn-action btn-yellow" data-act="editArchive" data-id="${m.id}">${t('edit')}</button><button type="button" class="btn-action btn-red" data-act="delArchive" data-id="${m.id}">${t('del')}</button></div></div>
-    ${regTag(m)}${m.notes ? `<div class="note-line">${t('notes_l')} ${esc(m.notes)}</div>` : ''}${window.rxRecHTML ? rxRecHTML(m, m) : ''}
+    ${regTag(m)}${m.notes ? `<div class="note-line">${t('notes_l')} ${esc(m.notes)}</div>` : ''}${window.rxRecHTML ? rxRecHTML(m, m, true) : ''}
     ${m.images.length ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${m.images.map(im => `<img data-rec="${m.id}" data-img="${im}" data-act="lightbox" style="width:42px;height:42px;border-radius:8px;object-fit:cover;cursor:pointer;background:var(--surface-sunk)" alt="">`).join('')}</div>` : ''}
     ${m.sessPays && m.sessPays.length ? `<div class="note-line" style="margin-top:6px">💰 ${t('sess_paid')} <b>${money(m.sessPaid)}</b></div><div style="margin-top:4px">${payChips(m.sessPays, m.id)}</div>` : ''}
     <div style="font-size:12px;color:var(--text-secondary);margin-top:6px">${t('date_l')} ${ymdHM(m.finishedAt)} · ${t('wait_s')} ${fmtMin(m.waitMin)} · <b style="color:var(--primary-sage)">⏱ ${t('dur_l')} ${fmtMin(m.durationMin)}</b></div></div></div>`;
@@ -1037,7 +1045,7 @@ function renderArchive() {
   const l = $('#archiveList');
   l.innerHTML = S.archive.items.length ? S.archive.items.map(a => a.grp ? archCardG(a) : `<li class="patient-card${a.remaining > 0 || a.patDebt > 0 ? ' has-debt' : a.wallet > 0 ? ' has-wallet' : ''}" style="align-items:flex-start" data-act="patHistory" data-name="${esc(a.name)}" data-year="${a.birthYear}"><div style="min-width:0"><strong style="font-size:15px">${esc(a.name)}</strong> ${vcB(a.vc, a.ap)} ${lineBadges(a, 'badge')}${a.price != null ? ` <span class="badge" style="background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)">${t('due_l')} ${money(a.price)}</span>` : ''}${a.patDebt > 0 ? ` <span class="badge debt-badge">${t('pat_debt')} ${money(a.patDebt)}</span>` : ''}${a.remaining > 0 ? ` <span class="badge" style="background:color-mix(in srgb,var(--danger-soft,#e8607a) 20%,transparent);color:var(--danger-soft,#e8607a)">${t('rem_l')} ${money(a.remaining)}</span>` : (a.price > 0 ? ` <span class="badge" style="background:color-mix(in srgb,#2e9e6b 18%,transparent);color:#2e9e6b">${t('paid_full')}</span>` : '')}${a.n ? ` <span class="badge">${t('hist_visit_n', { n: a.n })}</span>` : ''}${a.wallet > 0 ? ` <span class="badge" style="background:color-mix(in srgb,#3b82c4 18%,transparent);color:#3b82c4">${t('wal_bal_b')} ${money(a.wallet)}</span>` : ''}${a.followUp ? ` <span class="badge">${t('follow_b')}</span>` : ''}
     <div style="font-size:12px;color:var(--text-secondary);margin-top:4px">${t('sex')}: <strong>${esc(genderL(a.gender))}</strong> | ${t('birth')}: <strong>${a.birthYear}</strong> (${a.age} ${t('years_short')}) | ${t('reason_s')}: ${esc(reasonL(a.reason))} ${DENT() ? ` | ${t('tooth')}: <strong style="color:var(--warning-warm)">${esc(a.tooth || '---')}</strong>` : ''}</div>
-    ${regTag(a)}${a.notes ? `<div class="note-line">${t('notes_l')} ${esc(a.notes)}</div>` : ''}${window.rxRecHTML ? rxRecHTML(a, a) : ''}
+    ${regTag(a)}${a.notes ? `<div class="note-line">${t('notes_l')} ${esc(a.notes)}</div>` : ''}${window.rxRecHTML ? rxRecHTML(a, a, true) : ''}
     ${a.images.length ? `<div style="display:flex;gap:6px;margin-top:8px;flex-wrap:wrap">${a.images.map(i => `<img data-rec="${a.id}" data-img="${i}" data-act="lightbox" style="width:42px;height:42px;border-radius:8px;object-fit:cover;cursor:pointer;background:var(--surface-sunk)" alt="">`).join('')}</div>` : ''}
     ${a.sessPays && a.sessPays.length ? `<div class="note-line" style="margin-top:6px">💰 ${t('sess_paid')} <b>${money(a.sessPaid)}</b></div><div style="margin-top:4px">${payChips(a.sessPays, a.id)}</div>` : ''}
     <div style="font-size:12px;color:var(--text-secondary);margin-top:6px">${t('date_l')} ${ymdHM(a.finishedAt)} · ${t('wait_s')} ${fmtMin(a.waitMin)} · <b style="color:var(--primary-sage)">⏱ ${t('dur_l')} ${fmtMin(a.durationMin)}</b></div></div>
@@ -1544,6 +1552,7 @@ const ACT = {
   soundTest(el) { const k = UISound.names, i = (S.sndI = ((S.sndI == null ? -1 : S.sndI) + 1) % k.length); UISound.play(k[i]); toast((i + 1) + '/' + k.length + ' · ' + (t('snd_names')[i] || k[i]), 'success'); },
   teethClear() { S.teeth.clear(); $$('.tooth-btn.on').forEach(x => x.classList.remove('on')); $('#teethSum').innerHTML = teethSumText(); recalc(); },
   useWal(el) { S.useWal = el.checked; recalc(); },
+  walFull() { S.walAmt = null; recalc(); const i = $('[data-input=walamt]'); if (i) i.value = ''; },
   lineDel(el) { S.removed.add(el.dataset.key); recalc(); },
   lineSess(el) { const l = consLines().find(x => x.key === el.dataset.key); if (!l) return; const o = S.lov[l.key] = S.lov[l.key] || {}; o.sessions = Math.min(MAXS, Math.max(1, l.sessions + (+el.dataset.v))); S.sessPay = null; recalc(); },
   nxGap(el) { const n = nx(); n.gap = Math.min(365, Math.max(0, nxDays() + (+el.dataset.v))); nxUpdate(); },
@@ -1692,6 +1701,7 @@ document.addEventListener('input', e => {
   else if (el.dataset.input === 'ltotal') { (S.lov[el.dataset.key] = S.lov[el.dataset.key] || {}).total = el.value; moneyUpdate(); }
   else if (el.dataset.input === 'oin') { const o = S.lov[el.dataset.key] = S.lov[el.dataset.key] || {}; if (el.dataset.wire) { const v = wireFmt(el.value); if (v !== el.value) el.value = v; } (o.ortho = o.ortho || {})[el.dataset.f] = el.value; }
   else if (el.dataset.input === 'spay') { S.sessPay = el.value === '' ? null : el.value; moneyUpdate(); }
+  else if (el.dataset.input === 'walamt') { S.walAmt = el.value === '' ? null : el.value; moneyUpdate(); }
   else if (el.dataset.input === 'dpay') { S.dpay[el.dataset.id] = el.value; moneyUpdate(); }
 });
 document.addEventListener('change', e => {
@@ -1976,7 +1986,8 @@ function wizBarHTML() {
   return [1, 2, 3, 4].map(i => `<button type="button" class="wiz-seg${i < cur ? ' done' : ''}${i === cur ? ' on' : ''}" data-act="wiz" data-s="${i}" aria-current="${i === cur ? 'step' : 'false'}"><b class="ws-c">${i < cur ? '✓' : i}</b><span>${esc(t('wz_' + i))}</span></button>`).join('');
 }
 function wizNavHTML(a) {
-  return `<button type="button" class="wiz-next wiz-finish" data-act="finish" data-id="${a ? a.id : ''}">${esc(t('finish'))}</button>`;
+  /* زر الوصفة ثابت في كل الخطوات بجانب «إنهاء المعاينة» */
+  return (window.rxHTML ? `<button type="button" class="wiz-back wiz-rx" data-act="rxOpen" aria-label="${esc(t('rx_open'))}">💊 ${esc(t('rx_nav'))} <b class="rx-navcnt"></b></button>` : '') + `<button type="button" class="wiz-next wiz-finish" data-act="finish" data-id="${a ? a.id : ''}">${esc(t('finish'))}</button>`;
 }
 const wizOpen = a => `<div class="cons-wiz" data-step="${S.wizStep || 1}"><div class="cons-head"><div class="ch-row"><div class="ch-name">👤 ${esc(a.name)} ${vcB(a.vc, a.ap)}</div><span class="ch-tk">${t('ticket_no')} ${a.ticketNo}</span><button type="button" class="ch-btn" data-act="patHistory" data-name="${esc(a.name)}" data-year="${a.birthYear}" title="${esc(t('hist_title'))}" aria-label="${esc(t('hist_title'))}">📋</button><button type="button" class="ch-btn" data-act="editPatient" data-id="${a.id}" title="${esc(t('edit'))}" aria-label="${esc(t('edit'))}">✏️</button></div></div><section class="wiz-step" data-s="1"><div class="sec-t">${esc(t('wz_1'))}</div>`;
 const wizNav = a => `<div class="wiz-nav" id="wizNav" data-id="${a.id}">${wizNavHTML(a)}</div>`;
@@ -2009,3 +2020,5 @@ Object.assign(L.ar, { ap_f_all: 'الكل', ap_f_yest: 'أمس', ap_f_today: 'ا
 Object.assign(L.en, { ap_f_all: 'All', ap_f_yest: 'Yesterday', ap_f_today: 'Today', ap_f_tom: 'Tomorrow' });
 Object.assign(L.ar, { tab_waiting_s: 'الانتظار', tab_appts_s: 'المواعيد', tab_book_s: 'الحجوزات', tab_consult_s: 'المعاينة', tab_add_s: 'تسجيل', tab_nurses_s: 'الممرضات', tab_archive_s: 'الأرشيف', tab_stats_s: 'الإحصاء', tab_set_s: 'الإعدادات' });
 Object.assign(L.en, { tab_waiting_s: 'Waiting', tab_appts_s: 'Appts', tab_book_s: 'Bookings', tab_consult_s: 'Consult', tab_add_s: 'Register', tab_nurses_s: 'Nurses', tab_archive_s: 'Archive', tab_stats_s: 'Stats', tab_set_s: 'Settings' });
+Object.assign(L.ar, { wal_room_note: 'للمريض رصيد في الوعاء: {x} — يمكن اقتطاع مبلغ العلاج منه في خطوة الدفع', wal_pc_l: 'الوعاء:', wal_amt_l: 'المبلغ المقتطع من الوعاء', wal_full: 'كامل مبلغ العلاج' });
+Object.assign(L.en, { wal_room_note: 'This patient has {x} in the wallet — the treatment fee can be deducted from it in the payment step', wal_pc_l: 'Wallet:', wal_amt_l: 'Amount to deduct from wallet', wal_full: 'Full treatment fee' });

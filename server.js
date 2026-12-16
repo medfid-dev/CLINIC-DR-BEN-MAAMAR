@@ -867,7 +867,7 @@ function bookAvail(c) {
   }
   return out;
 }
-const bookingsView = c => { pruneBookings(c); return (c.bookings || []).slice().sort((a, b) => (a.date + a.time) < (b.date + b.time) ? -1 : 1).map(x => ({ id: x.id, kind: x.kind === 'today' ? 'today' : 'appt', name: x.name, phone: x.phone, date: x.date, time: x.time || '', note: x.note || '', status: x.status, createdAt: x.createdAt, ...(x.kind === 'today' || x.birthYear ? { birthYear: x.birthYear, gender: x.gender, reason: x.reason } : {}) })); };
+const bookingsView = c => { pruneBookings(c); const live = new Set(c.patients.concat(c.archive || []).map(p => p.ticket).filter(Boolean)); return (c.bookings || []).filter(x => !(x.status === 'ok' && x.ticket && live.has(x.ticket))).sort((a, b) => (a.date + a.time) < (b.date + b.time) ? -1 : 1).map(x => ({ id: x.id, kind: x.kind === 'today' ? 'today' : 'appt', name: x.name, phone: x.phone, date: x.date, time: x.time || '', note: x.note || '', status: x.status, createdAt: x.createdAt, ...(x.kind === 'today' || x.birthYear ? { birthYear: x.birthYear, gender: x.gender, reason: x.reason } : {}) })); };
 
 async function api(req, res, url) {
   const m = req.method, p = url.pathname; let x;
@@ -1106,7 +1106,7 @@ async function api(req, res, url) {
     } else {
       v = validatePatient(body);
       /* تسجيل عادي (ممرضة/طبيب/خارج أيام المواعيد): مواعيد المريض المستحقة تُحمَل معه إلى المعاينة بالمطابقة الموحَّدة للاسم (patKey)، فتفتح المعاينة بعلاجها وسنّها لا بـ«استشارة» */
-      if (v) { const dueAll = apptsView(c).filter(x => patKey(x) === patKey(v) && x.date <= apptClock(c).day); if (dueAll.length) apptItems = dueAll.map(x => ({ treatment: str(x.treatment, 40), tooth: str(x.tooth, 40) })).slice(0, 6); }
+      if (v) { const dueAll = apptsView(c).filter(x => patKey(x) === patKey(v) && x.date <= apptClock(c).day); if (dueAll.length) { apptItems = dueAll.map(x => ({ treatment: str(x.treatment, 40), tooth: str(x.tooth, 40) })).slice(0, 6); if (v.tooth === 'غير محدد') { const ts = [...new Set(dueAll.flatMap(x => String(x.tooth || '').match(/\d{2}/g) || []))].join(' ').slice(0, 20).trim(); if (ts) v.tooth = ts; } } }   // سن الموعد يصبح سن المريض إن لم تكتب الممرضة سناً
     }
     if (!v) throw httpErr(400, 'invalid_input');
     if (a.role === 'nurse' && !scheduleOpen(c)) throw httpErr(403, 'registration_closed');
@@ -1114,9 +1114,10 @@ async function api(req, res, url) {
     const pt = { id: rid(6), ticket: b64u(18), ticketNo: nextTicketNo(c), ...v, images: [], status: 'waiting', createdAt: now(), startedAt: null, createdBy: a.role, createdByName: a.nurse ? a.nurse.name : '', ...(apptItems && apptItems.length ? { apptItems } : {}) };
     c.patients.push(pt); idx.ticket.set(pt.ticket, c.id);
     broadcast(c, { to: 'doctor', exclude: a.key, data: { type: 'add', name: pt.name } });
-    if (waOn(c) && pt.phone) {   // مريض حجز موعداً عبر الإنترنت وحضر اليوم: يصله QR ويتابع دوره
-      const k = waPhoneKey(c, pt.phone), td = bookNow(bookOf(c)).day, bk = k && (c.bookings || []).find(x => x.kind !== 'today' && x.status === 'ok' && x.date === td && !x.ticket && waPhoneKey(c, x.phone) === k);
-      if (bk) { bk.ticket = pt.ticket; rememberBase(c, req); waConfirm(c, pt); save(); }
+    {   // مريض حجز موعداً (مؤكَّداً) وحضر اليوم: يُربط الحجز بتذكرته فيختفي من قائمة الحجوزات؛ ومع واتساب يصله QR ويتابع دوره
+      const pk = (ph) => waOn(c) ? waPhoneKey(c, ph) : String(ph || '').replace(/\D/g, '').slice(-9), k = pt.phone ? pk(pt.phone) : '', td = bookNow(bookOf(c)).day;
+      const bk = (c.bookings || []).find(x => x.kind !== 'today' && x.status === 'ok' && x.date === td && !x.ticket && ((k && x.phone && pk(x.phone) === k) || (x.birthYear && patKey(x) === patKey(pt))));
+      if (bk) { bk.ticket = pt.ticket; if (waOn(c) && pt.phone) { rememberBase(c, req); waConfirm(c, pt); } save(); broadcast(c); }
     }
     return send(res, 201, patientView(pt));
   }
@@ -1416,7 +1417,7 @@ async function api(req, res, url) {
 
   /* الأرشيف (طبيب فقط) */
   if (m === 'GET' && p === '/api/archive') {
-    const a = authOf(req, ['doctor']); needUnlock(req, a.clinic); const q = url.searchParams, name = str(q.get('name') || '', 80).toLowerCase(), year = str(q.get('year') || '', 4), gender = str(q.get('gender') || '', 4), tooth = str(q.get('tooth') || '', 20).toLowerCase(), tr = str(q.get('treatment') || '', 40), dFrom = str(q.get('from') || '', 10), dTo = str(q.get('to') || '', 10);
+    const a = authOf(req, ['doctor']); needUnlock(req, a.clinic); const q = url.searchParams, name = nameNorm(str(q.get('name') || '', 80)), year = str(q.get('year') || '', 4), gender = str(q.get('gender') || '', 4), tooth = str(q.get('tooth') || '', 20).toLowerCase(), tr = str(q.get('treatment') || '', 40), dFrom = str(q.get('from') || '', 10), dTo = str(q.get('to') || '', 10);
     const tz = Math.max(-840, Math.min(840, +q.get('tz') || 0)), isDay = v => /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(Date.parse(v + 'T00:00:00Z'));
     const dayStart = v => Date.parse(v + 'T00:00:00Z') + tz * 6e4;  // بداية اليوم بتوقيت جهاز الطبيب
     let d0 = isDay(dFrom) ? dayStart(dFrom) : 0, d1 = isDay(dTo) ? dayStart(dTo) + 864e5 : 0;
@@ -1428,7 +1429,7 @@ async function api(req, res, url) {
     const regMatch = r => !reg || (reg.startsWith('nurse:') ? regKind(r) === 'nurse' && (r.createdByName || '') === reg.slice(6) : regKind(r) === reg);
     const regNames = [...new Set(a.clinic.archive.filter(r => r.createdBy === 'nurse' && r.createdByName).map(r => r.createdByName))].sort((x, y) => x.localeCompare(y, 'ar')).slice(0, 100);
     const money = str(q.get('money') || '', 10);   // debtors: سجلات عليها متبقٍّ · creditors: مرضى لديهم رصيد في الوعاء (آخر سجل لكل مريض)
-    const nd = a.clinic.archive.filter(r => (!name || r.name.toLowerCase().includes(name)) && (!year || String(r.birthYear).includes(year)) && (!gender || r.gender === gender) && (!tooth || String(r.tooth).toLowerCase().includes(tooth)) && (!tr || (r.treatment || '').includes(tr)) && regMatch(r));   // كل المرضى المطابقين (دون شرط تاريخ الزيارة)
+    const nd = a.clinic.archive.filter(r => (!name || nameNorm(r.name).includes(name)) && (!year || String(r.birthYear).includes(year)) && (!gender || r.gender === gender) && (!tooth || String(r.tooth).toLowerCase().includes(tooth)) && (!tr || (r.treatment || '').includes(tr)) && regMatch(r));   // كل المرضى المطابقين (دون شرط تاريخ الزيارة)
     let all = nd.filter(r => (!d0 || r.finishedAt >= d0) && (!d1 || r.finishedAt < d1));
     let walSum = 0;
     if (money === 'debtors') all = all.filter(r => remOf(r) > 0);

@@ -136,8 +136,9 @@ function labRender(reload) {
   if (!labIsDoc()) { area.innerHTML = ''; return; }
   if (!Lab.data) { area.innerHTML = '<div class="hint" style="padding:30px;text-align:center">…</div>'; labLoad(); return; }
   if (reload) labLoad(true);
-  const q = Lab.q.trim().toLowerCase(), all = Lab.data.cases;
-  const list = all.filter(c => (Lab.filter === 'all' || (Lab.filter === 'done' ? !!c.doneAt : !c.doneAt)) && (!Lab.lab || c.labId === Lab.lab) && (!q || (c.name + ' ' + c.treatment + ' ' + (c.teeth || []).join(' ')).toLowerCase().includes(q)));
+  const nz = v => String(v == null ? '' : v).normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640\u0300-\u036f]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').toLowerCase().replace(/\s+/g, ' ').trim();   // توحيد الهمزات والتاء المربوطة في البحث
+  const q = nz(Lab.q), all = Lab.data.cases;
+  const list = all.filter(c => (Lab.filter === 'all' || (Lab.filter === 'done' ? !!c.doneAt : !c.doneAt)) && (!Lab.lab || c.labId === Lab.lab) && (!q || nz(c.name + ' ' + c.treatment + ' ' + (c.teeth || []).join(' ')).includes(q)));
   const nOpen = labPts(all.filter(c => !c.doneAt)), nDone = labPts(all.filter(c => c.doneAt)), chip = (k, lbl, n) => `<button type="button" class="chip${Lab.filter === k ? ' on' : ''}" data-act="labFilter" data-v="${k}">${esc(t(lbl))} <b>${n}</b></button>`;
   const keep = document.activeElement && document.activeElement.id === 'labSearch';
   area.innerHTML = `<div class="lab-wrap"><div class="lab-top"><h2 class="lab-h">${esc(t('lab_title'))}</h2><button type="button" class="btn-action btn-yellow" data-act="labCfg">${esc(Lab.cfg ? t('lab_close_cfg') : t('lab_manage'))}</button></div>
